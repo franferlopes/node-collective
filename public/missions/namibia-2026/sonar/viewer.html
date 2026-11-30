@@ -68,9 +68,9 @@ body:not(.ready) #bar,body:not(.ready) #helpBtn,body:not(.ready) #homeBtn{opacit
 #homeBtn:hover{background:#151515;color:#e1ff4f}#homeBtn.here{opacity:.35;cursor:default;pointer-events:none}
 #tag{position:fixed;z-index:14;pointer-events:none;display:none;transform:translate(-50%,-100%);font:600 12px 'Inter Tight',Inter,sans-serif;color:#e1ff4f;background:#151515;padding:5px 9px;border-radius:8px;white-space:nowrap}
 #tag:after{content:"";position:absolute;left:50%;bottom:-14px;width:1px;height:14px;background:#151515}
-@media (max-width:700px){#legend,#info{display:none}}
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:1/1){#legend,#info{display:none}}
 #bar .sm{display:none}
-@media (max-width:700px){
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:1/1){
  #bar{left:8px;right:8px;transform:none;bottom:14px;flex-wrap:nowrap;gap:2px;padding:4px;max-width:none}
  #bar button{flex:1 1 0;flex-direction:column;gap:4px;padding:8px 2px;font-size:11px;white-space:normal;line-height:1.15;text-align:center}
  #bar .lg{display:none} #bar .sm{display:inline}
@@ -911,7 +911,7 @@ body.ana #xpTop{z-index:45}body.ana #xpMis{visibility:hidden}
 #xpAna .uc{font:700 13px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;background:#151515;color:#e1ff4f;padding:8px 14px;border-radius:10px}
 #xpAna button{border:0;border-radius:10px;background:rgba(0,0,0,.08);font:600 14px 'Inter Tight',Inter,sans-serif;padding:10px 16px;cursor:pointer}
 #xpGrab{display:none}#xpCap{display:none}
-@media (max-width:700px){
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:1/1){
  #xpCap{display:block}
  #xpTop{top:10px;left:10px;right:10px}#brand svg{height:25px!important}
  /* bottom sheet: peek (nav, title, replay) or open (everything); drag the handle or tap it */
@@ -954,7 +954,7 @@ body.ana #xpTop{z-index:45}body.ana #xpMis{visibility:hidden}
  <div id="xpMore">↓ Sonar layers</div>
 </div>
 <div id="xpBR"><svg id="xpGlobe" viewBox="-25 -25 50 50"><circle r="21" fill="rgba(250,250,248,.55)" stroke="#151515" stroke-width="1.6"/><ellipse id="gEq" rx="21" ry="21" fill="none" stroke="#151515" stroke-width="1.1" opacity=".55"/><ellipse id="gMer" rx="8" ry="21" fill="none" stroke="#151515" stroke-width="1.1" opacity=".55"/><circle id="gN" r="3.2" fill="#e1ff4f" stroke="#151515" stroke-width="1.2"/><text id="gNt" font-size="7" font-weight="700" text-anchor="middle" fill="#151515" font-family="Inter Tight,Inter,sans-serif">N</text></svg>
-<div id="xpBase"><div id="xpBaseMenu"><label><input type="checkbox" id="xpSat" checked> Satellite</label><div class="op"><span>opacity</span><input type="range" id="xpSatOp" min="0" max="150" value="100"><span id="xpSatOpv">100 %</span></div><label class="dis" id="xpDrL"><input type="checkbox" disabled id="xpDr"> <span id="xpDrT">Drone imagery (soon)</span></label><div class="op dis" id="xpDrO"><span>opacity</span><input type="range" disabled id="xpDrOp" min="0" max="100" value="65"><span id="xpDrOpv">65 %</span></div></div><button id="xpBaseBtn">Base map</button></div></div>
+<div id="xpBase"><div id="xpBaseMenu"><label><input type="checkbox" id="xpSat" checked> Satellite</label><div class="op"><span>opacity</span><input type="range" id="xpSatOp" min="0" max="150" value="100"><span id="xpSatOpv">100 %</span></div><label class="dis" id="xpDrL"><input type="checkbox" disabled id="xpDr"> <span id="xpDrT">Drone imagery (soon)</span></label><div class="op xpSeg" id="xpDrDays" style="display:none;margin-left:24px;margin-bottom:4px"></div><div id="xpDrCap" style="margin:0 0 6px 24px;font:500 11px 'JetBrains Mono',monospace;color:#6b7078"></div><div class="op dis" id="xpDrO"><span>opacity</span><input type="range" disabled id="xpDrOp" min="0" max="100" value="65"><span id="xpDrOpv">65 %</span></div></div><button id="xpBaseBtn">Base map</button></div></div>
 <div id="xpAna"><div id="xpAnaLogo"></div><div class="uc">Analytics · under construction</div>
  <div style="max-width:420px;color:#4b4f55">Free tools to explore and analyse the sonar data are on their way.</div></div>
 <script>
@@ -1095,12 +1095,12 @@ setInterval(()=>{if(document.activeElement!==T)T.value=scrub.max>0?Math.round(sc
 $('xpAnaLogo').innerHTML=$('brand').innerHTML;
 document.querySelectorAll('#xpMode button').forEach(b=>b.onclick=()=>{const a=b.dataset.x==='ana';$('xpAna').classList.toggle('on',a);document.body.classList.toggle('ana',a);document.querySelectorAll('#xpMode button').forEach(x=>x.classList.toggle('on',x===b))});
 $('xpNav').appendChild($('xpMis'));
-const placeCol=()=>{const g=16,t=$('brand').getBoundingClientRect().bottom+g;if(innerWidth>700){col.style.top=t+'px';col.style.maxHeight='none';col.style.height=(innerHeight-t-g)+'px'}};addEventListener('resize',placeCol);setTimeout(placeCol,0);setTimeout(placeCol,900);$('xpMis').classList.add('open');
+window._sheetMQ=matchMedia('(max-width:700px), (pointer:coarse) and (max-width:1100px) and (max-aspect-ratio:1/1)');const placeCol=()=>{const g=16,t=$('brand').getBoundingClientRect().bottom+g;if(!window._sheetMQ.matches){col.style.top=t+'px';col.style.maxHeight='none';col.style.height=(innerHeight-t-g)+'px'}};addEventListener('resize',placeCol);setTimeout(placeCol,0);setTimeout(placeCol,900);$('xpMis').classList.add('open');
 // scroll hint
 const col=$('xpCol'),more=$('xpMore');col.addEventListener('scroll',()=>more.classList.toggle('gone',col.scrollTop+col.clientHeight>=col.scrollHeight-8));
 more.onclick=()=>$('xpLayW').scrollIntoView({behavior:'smooth',block:'start'});setInterval(()=>more.classList.toggle('gone',place==='over'||col.scrollHeight<=col.clientHeight+8||col.scrollTop+col.clientHeight>=col.scrollHeight-8),600);
 // phone bottom sheet: peek / open, tap or drag the handle
-{const mob=()=>innerWidth<=700,H={peek:.36,open:.78};let st='peek';
+{const mob=()=>window._sheetMQ.matches,H={peek:.36,open:.78};let st='peek';
  const set=v=>{document.documentElement.style.setProperty('--sheet',v)};const apply=()=>{if(!mob())return;if(place==='over')more.classList.add('gone');const vis=[...col.children].filter(k=>k.id!=='xpMore'&&k.id!=='xpGrab'&&getComputedStyle(k).display!=='none'),last=vis[vis.length-1],need=last?Math.ceil(last.getBoundingClientRect().bottom-col.getBoundingClientRect().top+col.scrollTop+18):col.scrollHeight;if(place==='over'){window._peekH=need;set(Math.round(Math.min(need,innerHeight*.7))+'px');return}
   const want=st==='open'?innerHeight*H.open:(window._peekH||innerHeight*H.peek);set(Math.round(Math.min(Math.max(want,innerHeight*.2),need))+'px')};window._sheetFit=()=>setTimeout(apply,30);
  const grab=$('xpGrab');grab.onclick=()=>{st=st==='peek'?'open':'peek';apply();if(st==='peek')col.scrollTop=0};
@@ -1112,11 +1112,18 @@ more.onclick=()=>$('xpLayW').scrollIntoView({behavior:'smooth',block:'start'});s
 // base map menu
 $('xpBaseBtn').onclick=()=>$('xpBase').classList.toggle('open');$('xpSat').onchange=e=>chk('sat',e.target.checked);
 // drone imagery: Kelp Blue's georeferenced drone strips, laid at the water surface (only where a mission has them)
-const loadDrone=()=>fetch('runs/'+S+'/'+S+'_drone.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>new THREE.TextureLoader().load('runs/'+S+'/'+S+'_drone.webp',tex=>{
- const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.65,depthWrite:false,side:THREE.DoubleSide});
- const pl=new THREE.Mesh(new THREE.PlaneGeometry(m.e-m.w,m.n-m.s),mat);pl.rotation.x=-Math.PI/2;pl.position.set((m.w+m.e)/2-cx,.06,-((m.s+m.n)/2-cy));pl.renderOrder=5;scene.add(pl);
- pl.visible=false;$('xpDr').disabled=false;$('xpDr').checked=false;$('xpDrOp').disabled=false;$('xpDrL').classList.remove('dis');$('xpDrO').classList.remove('dis');$('xpDrT').textContent='Drone imagery (Kelp Blue, 17 Nov)';
- $('xpDr').onchange=e=>pl.visible=e.target.checked;$('xpDrOp').oninput=e=>{mat.opacity=e.target.value/100;$('xpDrOpv').textContent=e.target.value+' %';if(!pl.visible){pl.visible=true;$('xpDr').checked=true}}})).catch(()=>{});$('xpSatOp').oninput=e=>{window._satMul=e.target.value/100;$('xpSatOpv').textContent=e.target.value+' %';if(!$('xpSat').checked){$('xpSat').checked=true;chk('sat',true)}};
+const loadDrone=()=>fetch('runs/'+S+'/'+S+'_drone.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{
+ // Kelp Blue drone imagery: full-farm mosaic per day as background, plot L-26 on top, plot outline; off by default
+ const L=new THREE.TextureLoader(),grp=new THREE.Group();grp.visible=false;scene.add(grp);const mats=[],days={};let cur=m.days[0].id,op=.65;
+ const plane=(b,url,y,ro,cb)=>L.load('runs/'+S+'/'+url,tex=>{const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide});mats.push(mat);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(b.e-b.w,b.n-b.s),mat);pl.rotation.x=-Math.PI/2;pl.position.set((b.w+b.e)/2-cx,y,-((b.s+b.n)/2-cy));pl.renderOrder=ro;cb(pl)});
+ m.days.forEach(d=>{const g=new THREE.Group();g.visible=d.id===cur;grp.add(g);days[d.id]=g;plane(d.farm,d.farm.file,.05,5,pl=>g.add(pl));plane(d.plot,d.plot.file,.08,6,pl=>g.add(pl))});
+ const P=m.plot.poly.map(([e,n])=>new THREE.Vector3(e-cx,.12,-(n-cy)));const ol=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(P),new THREE.LineBasicMaterial({color:0xe1ff4f}));ol.renderOrder=7;grp.add(ol);
+ $('xpDr').disabled=false;$('xpDr').checked=false;$('xpDrOp').disabled=false;$('xpDrL').classList.remove('dis');$('xpDrO').classList.remove('dis');$('xpDrT').textContent='Drone imagery · plot '+m.plot.name;
+ const dd=$('xpDrDays');dd.style.display='';dd.innerHTML=m.days.map(d=>`<button data-d="${d.id}" title="${d.label}" class="${d.id===cur?'on':''}">${d.label.split(' · ')[0]}</button>`).join('');
+ const cap=$('xpDrCap');const capT=()=>{const d=m.days.find(x=>x.id===cur);cap.textContent=d.label.split(' · ').slice(1).join(' · ')};capT();
+ dd.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.d;for(const k in days)days[k].visible=k===cur;dd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));capT();if(!grp.visible){grp.visible=true;$('xpDr').checked=true}});
+ $('xpDr').onchange=e=>grp.visible=e.target.checked;$('xpDrOp').oninput=e=>{op=e.target.value/100;mats.forEach(x=>x.opacity=op);$('xpDrOpv').textContent=e.target.value+' %';if(!grp.visible){grp.visible=true;$('xpDr').checked=true}}}).catch(()=>{});$('xpSatOp').oninput=e=>{window._satMul=e.target.value/100;$('xpSatOpv').textContent=e.target.value+' %';if(!$('xpSat').checked){$('xpSat').checked=true;chk('sat',true)}};
 // globe compass: azimuth and tilt of the view; click = north up
 (function gl(){requestAnimationFrame(gl);if(typeof cam==='undefined')return;const v=cam.position.clone().sub(ctr.target),L=v.length()||1,pol=Math.acos(Math.max(-1,Math.min(1,v.y/L))),az=Math.atan2(v.x,v.z);
  const ry=21*Math.cos(pol);$('gEq').setAttribute('ry',Math.abs(ry).toFixed(2));const nx=-21*Math.sin(az),ny=ry*Math.cos(az)*-1;
