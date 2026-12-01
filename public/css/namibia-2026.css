@@ -229,3 +229,7 @@ body.clean .tnote{display:none}
 @media (max-width:640px){.sec-purpose .purpose-seq{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory}.purpose-seq figure{scroll-snap-align:start}}
 /* v38 tiles smaller, wider gaps, centred on the paragraphs (64px margin = the label row above them) */
 @media (min-width:1025px){.sec-purpose .purpose-seq{max-width:800px;gap:32px;align-self:center;margin-top:64px}}
+
+/* v40 hero: the yellow viewer button sits right of the facts, on their baseline */
+.hero-facts-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;margin-top:48px}
+.hero-facts-row .mission-facts{margin-top:0}
