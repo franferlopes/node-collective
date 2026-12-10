@@ -60,6 +60,10 @@ app.get('/support', (_req, res) => {
   res.render('support');
 });
 
+app.get('/engineering-club', (_req, res) => {
+  res.render('engineering-club');
+});
+
 app.get('/team', (_req, res) => {
   res.render('team');
 });
@@ -76,7 +80,7 @@ app.get('/contact', (req, res) => {
 // Crawl files for search engines and AI search. Mission posts from the
 // database are added to the sitemap when the database is available.
 const SITE_URL = 'https://www.nodeengineering.club';
-const STATIC_PAGES = ['/', '/missions', '/missions/namibia-2026', '/missions/njord-2026', '/missions/njord-2025', '/missions/marine-tech-forum-2026', '/team', '/publications', '/contact', '/support'];
+const STATIC_PAGES = ['/', '/missions', '/engineering-club', '/missions/namibia-2026', '/missions/njord-2026', '/missions/njord-2025', '/missions/marine-tech-forum-2026', '/team', '/publications', '/contact', '/support'];
 
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);

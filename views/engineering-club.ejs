@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <%- include('partials/seo', {"title": "Engineering Club | NODE", "description": "The NODE Engineering Club at IAAC Barcelona: upskill, innovate, impact.", "path": "/engineering-club", "schema": {"@context": "https://schema.org", "@type": "AboutPage", "name": "The Team | NODE", "url": "https://www.nodeengineering.club/team", "about": {"@id": "https://www.nodeengineering.club/#org"}}}) %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <%- themeCSS %>
+<style>
+.ec-sec{padding:80px 48px;border-top:1px solid rgba(0,0,0,.12)}
+.ec-rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:32px 40px;counter-reset:r}
+.ec-rules li{counter-increment:r}
+.ec-rules li:before{content:counter(r,decimal-leading-zero);display:block;font-size:13px;letter-spacing:.08em;opacity:.55;margin-bottom:8px}
+.ec-rules strong{display:block;font-size:20px;margin-bottom:6px}
+.ec-rules p{margin:0;opacity:.75;line-height:1.5}
+.ec-year{width:100%;border-collapse:collapse;max-width:1100px}
+.ec-year td{padding:18px 16px 18px 0;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:top}
+.ec-year td:first-child{width:140px;opacity:.6;font-size:14px;letter-spacing:.04em}
+.ec-year td:nth-child(2){width:260px;font-weight:700}
+.ec-book{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:24px;max-width:1100px}
+.ec-book div{aspect-ratio:3/4;background:rgba(0,0,0,.06);display:flex;align-items:flex-end;padding:12px;font-size:13px;opacity:.7}
+.ec-lead{font-size:clamp(28px,4vw,48px);font-weight:700;margin:0 0 24px;letter-spacing:-.01em}
+.ec-text{max-width:760px;font-size:18px;line-height:1.6}
+</style>
+</head>
+<body>
+
+  <%- include('partials/nav') %>
+
+  <section class="page-header">
+    <h1>Engineering Club</h1>
+    <p>Upskill, Innovate, Impact. The NODE Engineering Club at IAAC Barcelona.</p>
+  </section>
+
+  <section class="ec-sec">
+    <h2 class="section-label">Who we are</h2>
+    <p class="ec-lead">Not a lab, a seminar or a class.</p>
+    <div class="ec-text">
+      <p>NODE was founded by Marita Georganta at IAAC as a collective of students and alumni working at the intersection of design, engineering and robotics. The club is built on volunteer effort, curiosity, and the belief that anyone, regardless of discipline or prior technical experience, can help build intelligent machines.</p>
+      <p>Our flagship project is ASKET, an autonomous surface vessel built for the Njord Autonomous Ship Challenge in Trondheim, Norway, each August.</p>
+    </div>
+  </section>
+
+  <section class="values ec-sec">
+    <h2 class="section-label">Club values</h2>
+    <div class="values-grid">
+      <div class="value"><h4>Trust</h4><p>Show trust, empower your colleagues, and keep the trust they give you.</p></div>
+      <div class="value"><h4>Take ownership</h4><p>When work is yours, make the decisions it needs. Ask when unsure.</p></div>
+      <div class="value"><h4>Take accountability</h4><p>Deliver what you take on, and keep the team updated.</p></div>
+      <div class="value"><h4>Be a team player</h4><p>Call out loose work, offer your capacity, unblock others.</p></div>
+    </div>
+  </section>
+
+  <section class="ec-sec">
+    <h2 class="section-label">Our golden rules</h2>
+    <p class="ec-text" style="margin-bottom:40px">Every member signs them on joining. They are the standards we hold each other to.</p>
+    <ol class="ec-rules">
+      <li><strong>Open Knowledge First</strong><p>What we build stays open-source, documented and accessible whenever possible.</p></li>
+      <li><strong>Respect Is Non-Negotiable</strong><p>Respect, inclusion and mutual support, whatever your background or experience.</p></li>
+      <li><strong>The Club Exists Through Volunteering</strong><p>We contribute because we believe in learning and building opportunities for others.</p></li>
+      <li><strong>Leadership Is Rotational</strong><p>Each year, two students are elected as Team Leads.</p></li>
+      <li><strong>Every Module Has Ownership</strong><p>Every core area has at least one lead responsible for it.</p></li>
+      <li><strong>Everyone Is Welcome</strong><p>Any student can join, regardless of technical experience.</p></li>
+      <li><strong>Commitment Drives Results</strong><p>We commit responsibly to meetings, deadlines and shared work.</p></li>
+      <li><strong>Document What You Build</strong><p>So future members build on our work instead of starting from zero.</p></li>
+      <li><strong>Build Collectively, Not Individually</strong><p>Success belongs to the team and the community around it.</p></li>
+      <li><strong>Think Beyond the Club</strong><p>Knowledge and impact for IAAC, future students, industry and society.</p></li>
+    </ol>
+  </section>
+
+  <section class="ec-sec">
+    <h2 class="section-label">How the year runs</h2>
+    <table class="ec-year">
+      <tr><td>Sep to Oct</td><td>Kickoff</td><td>Recruit, form teams, set the year’s goals.</td></tr>
+      <tr><td>Nov to Mar</td><td>Design and build</td><td>Hull, hardware and software, in parallel.</td></tr>
+      <tr><td>Apr to Jun</td><td>Integration and testing</td><td>Simulation, then pool, then open water.</td></tr>
+      <tr><td>July</td><td>Final prep</td><td>Calibration, shipping and travel.</td></tr>
+      <tr><td>August</td><td>Njord Challenge</td><td>Competition in Trondheim.</td></tr>
+      <tr><td>After</td><td>Retrospective</td><td>A technical report, so next year doesn’t start blind.</td></tr>
+    </table>
+  </section>
+
+  <%# Yearbook hidden until there are student photos and everyone's OK to show them. Change false to true to show it. %>
+  <% if (false) { %>
+  <section class="ec-sec">
+    <h2 class="section-label">Yearbook</h2>
+    <p class="ec-lead">Cohort 2026 / 27</p>
+    <p class="ec-text" style="margin-bottom:32px">Every cohort gets its page: the people, the roles and what they built. [Student photos to come]</p>
+    <div class="ec-book"><div>[Photo]</div><div>[Photo]</div><div>[Photo]</div><div>[Photo]</div><div>[Photo]</div><div>[Photo]</div></div>
+  </section>
+  <% } %>
+
+  <section class="ec-sec">
+    <h2 class="section-label">Join</h2>
+    <p class="ec-lead">Any student is welcome.</p>
+    <p class="ec-text" style="margin-bottom:32px">Recruitment opens at the start of each academic year, and the team is formed by early November.</p>
+    <a class="btn btn-dark" href="/contact">Get in touch</a>
+  </section>
+
+  <%- include('partials/footer') %>
+
+</body>
+</html>
