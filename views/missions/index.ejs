@@ -19,14 +19,14 @@
     <p>Updates from the field: deployments, competitions, and events.</p>
   </section>
 
-  <div class="mission-tabs" role="tablist" aria-label="Missions, competitions and events">
-    <button role="tab" id="tab-missions" aria-controls="panel-missions" aria-selected="true">Missions</button>
-    <button role="tab" id="tab-competitions" aria-controls="panel-competitions" aria-selected="false">Competitions</button>
-    <button role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false">Events</button>
-  </div>
+  <nav class="mission-tabs" aria-label="Jump to missions, competitions or events">
+    <a href="#missions" data-sec="missions" aria-current="true">Missions</a>
+    <a href="#competitions" data-sec="competitions">Competitions</a>
+    <a href="#events" data-sec="events">Events</a>
+  </nav>
 
   <section class="missions">
-    <div id="panel-missions" role="tabpanel" aria-labelledby="tab-missions">
+    <div id="missions" class="mission-panel">
     <h2 class="section-label">Missions</h2>
     <div class="mission-featured-row">
       <a class="mission-featured has-image" href="/missions/namibia-2026">
@@ -37,7 +37,7 @@
       </a>
     </div>
     </div>
-    <div id="panel-competitions" role="tabpanel" aria-labelledby="tab-competitions" hidden>
+    <div id="competitions" class="mission-panel">
     <h2 class="section-label">Competitions</h2>
     <div class="mission-featured-row">
       <a class="mission-featured has-image" href="/missions/njord-2026">
@@ -55,7 +55,7 @@
     </div>
     </div>
     <%# Events. The 2027 card stays a placeholder until it is announced. %>
-    <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" hidden>
+    <div id="events" class="mission-panel">
     <h2 class="section-label">Events</h2>
     <div class="mission-featured-row">
       <a class="mission-featured has-image" href="/missions/marine-tech-forum-2026">
@@ -88,13 +88,19 @@
   </section>
 
   <script>
-  // Missions / Competitions / Events tabs; #competitions or #events in the link opens that tab
+  // All three sections show one after the other. The bar stays under the menu:
+  // clicking a name scrolls to that section, and the underline follows the scroll.
   (function(){
-    var tabs=['missions','competitions','events'].map(function(n){return [n,document.getElementById('tab-'+n)]});
-    function show(name){tabs.forEach(function(t){var on=t[0]===name;t[1].setAttribute('aria-selected',on);document.getElementById('panel-'+t[0]).hidden=!on});
-      if(history.replaceState)history.replaceState(null,'',name==='missions'?location.pathname:'#'+name)}
-    tabs.forEach(function(t){t[1].addEventListener('click',function(){show(t[0])})});
-    var h=location.hash.slice(1);if(h==='competitions'||h==='events')show(h);
+    var links=[].slice.call(document.querySelectorAll('.mission-tabs a'));
+    var secs=links.map(function(l){return document.getElementById(l.dataset.sec)});
+    function mark(i){links.forEach(function(l,j){if(i===j)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')})}
+    function onScroll(){
+      var y=window.scrollY+170, i=0;
+      secs.forEach(function(s,j){if(s.offsetTop<=y)i=j});
+      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)i=secs.length-1;
+      mark(i);
+    }
+    window.addEventListener('scroll',onScroll,{passive:true});onScroll();
   })();
   </script>
 

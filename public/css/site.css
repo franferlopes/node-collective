@@ -909,11 +909,13 @@ nav .nav-cta a:hover { background: var(--black); color: var(--white); }
 @media (prefers-reduced-motion: reduce) { .btn-live, .btn-live-dot::after { animation: none; } }
 
 /* ─── MISSIONS / EVENTS TABS (under the page header line) ─── */
-.mission-tabs { display: flex; gap: 32px; padding: 0 48px; background: var(--white); border-bottom: 1px solid var(--gray-light); margin-top: -1px; }
-.mission-tabs button { background: none; border: 0; padding: 18px 0 16px; font: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--gray-mid); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.mission-tabs button:hover { color: var(--black); }
-.mission-tabs button[aria-selected="true"] { color: var(--black); border-bottom-color: var(--black); }
+.mission-tabs { position: sticky; top: 64px; left: auto; right: auto; z-index: 50; display: flex; justify-content: flex-start; align-items: stretch; height: auto; gap: 32px; padding: 0 48px; background: var(--white); border-bottom: 1px solid var(--gray-light); margin-top: -1px; }
+.mission-tabs a { padding: 18px 0 16px; font-size: 0.9375rem; font-weight: 500; color: var(--gray-mid); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; }
+.mission-tabs a:hover { color: var(--black); }
+.mission-tabs a[aria-current="true"] { color: var(--black); border-bottom-color: var(--black); }
+.mission-panel { scroll-margin-top: 140px; }
+.mission-panel + .mission-panel { margin-top: 96px; }
 @media (max-width: 768px) { .mission-tabs { padding: 0 24px; } }
 /* same card size in every tab, even when a tab has only one or two cards */
-.missions [role="tabpanel"] .mission-featured-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 900px) { .missions [role="tabpanel"] .mission-featured-row { grid-template-columns: 1fr; } }
+.missions .mission-panel .mission-featured-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .missions .mission-panel .mission-featured-row { grid-template-columns: 1fr; } }
