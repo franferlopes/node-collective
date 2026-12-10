@@ -581,6 +581,8 @@ section { padding: 96px 48px; }
 .mission-facts { display: flex; flex-wrap: wrap; gap: 48px; margin-top: 48px; }
 .mission-facts dt { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-mid); margin-bottom: 6px; }
 .mission-facts dd { font-size: 1rem; font-weight: 500; }
+.mission-facts dd a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #e1ff4f; text-decoration-thickness: 2px; }
+.mission-facts dd a:hover { text-decoration-color: currentColor; }
 
 .mission-section { padding: 72px 48px; background: var(--white); }
 .mission-section-alt { background: var(--near-white); }
