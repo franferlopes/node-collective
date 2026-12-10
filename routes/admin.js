@@ -73,4 +73,41 @@ router.post('/posts/:id/delete', async (req, res) => {
   res.redirect('/admin/posts');
 });
 
+// First-party analytics dashboard (data from lib/analytics.js)
+router.get('/stats', async (req, res) => {
+  if (!pool) return res.status(503).send('Database not configured');
+
+  const days = [7, 30, 90, 365].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+  const since = `NOW() - INTERVAL '${days} days'`;
+  const q = (sql) => pool.query(sql).then((r) => r.rows);
+
+  const [totals, daily, pages, referrers, clicks, devices] = await Promise.all([
+    q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
+              COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
+              COUNT(*) FILTER (WHERE type = 'click')::int AS clicks
+       FROM site_events WHERE created_at > ${since}`),
+    q(`SELECT to_char(d, 'YYYY-MM-DD') AS day,
+              COALESCE(SUM((e.type = 'view')::int), 0)::int AS views,
+              COUNT(DISTINCT e.visitor) FILTER (WHERE e.type = 'view')::int AS visitors
+       FROM generate_series((NOW() - INTERVAL '${days - 1} days')::date, NOW()::date, '1 day') d
+       LEFT JOIN site_events e ON e.created_at::date = d::date
+       GROUP BY d ORDER BY d`),
+    q(`SELECT path, COUNT(*)::int AS views, COUNT(DISTINCT visitor)::int AS visitors
+       FROM site_events WHERE type = 'view' AND created_at > ${since}
+       GROUP BY path ORDER BY views DESC LIMIT 25`),
+    q(`SELECT COALESCE(referrer_host, 'Direct / unknown') AS source, COUNT(DISTINCT visitor)::int AS visitors
+       FROM site_events WHERE type = 'view' AND created_at > ${since}
+       GROUP BY 1 ORDER BY visitors DESC LIMIT 15`),
+    q(`SELECT label, href, path, COUNT(*)::int AS clicks, COUNT(DISTINCT visitor)::int AS visitors
+       FROM site_events WHERE type = 'click' AND created_at > ${since}
+       GROUP BY label, href, path ORDER BY clicks DESC LIMIT 40`),
+    q(`SELECT device, COUNT(DISTINCT visitor)::int AS visitors
+       FROM site_events WHERE type = 'view' AND created_at > ${since}
+       GROUP BY device ORDER BY visitors DESC`),
+  ]);
+
+  const maxDaily = Math.max(1, ...daily.map((d) => d.views));
+  res.render('admin/stats', { days, totals: totals[0], daily, maxDaily, pages, referrers, clicks, devices });
+});
+
 module.exports = router;

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Admin | Site stats | NODE</title>
+  <meta name="robots" content="noindex">
+  <%- themeCSS %>
+  <style>
+    .stats-range { display: flex; gap: 8px; margin-bottom: 32px; font-size: 0.875rem; }
+    .stats-range a { padding: 4px 12px; border: 1px solid var(--gray-light); color: inherit; text-decoration: none; }
+    .stats-range a.on { background: var(--black, #111); color: #fff; border-color: transparent; }
+    .stats-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+    .stats-kpis div { border: 1px solid var(--gray-light); padding: 16px; }
+    .stats-kpis b { display: block; font-size: 2rem; font-variant-numeric: tabular-nums; }
+    .stats-kpis span { font-size: 0.8125rem; color: var(--gray-mid); }
+    .stats-chart { display: flex; align-items: flex-end; gap: 2px; height: 140px; margin-bottom: 6px; border-bottom: 1px solid var(--gray-light); }
+    .stats-chart div { flex: 1; background: #4D4D4D; min-height: 1px; }
+    .stats-chart div:hover { background: #111; }
+    .stats-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--gray-mid); margin-bottom: 40px; }
+    .admin h2 { font-size: 1.125rem; margin: 40px 0 12px; }
+    .admin td.num, .admin th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .admin td small { color: var(--gray-mid); display: block; word-break: break-all; }
+    .stats-note { font-size: 0.8125rem; color: var(--gray-mid); margin-top: 48px; }
+  </style>
+</head>
+<body>
+  <div class="admin">
+    <h1>Site stats</h1>
+    <p class="admin-sub"><a href="/">&larr; Back to site</a> · <a href="/admin/posts">Posts</a></p>
+
+    <nav class="stats-range">
+      <% [7, 30, 90, 365].forEach(function (d) { %>
+        <a href="?days=<%= d %>" class="<%= d === days ? 'on' : '' %>"><%= d === 365 ? '1 year' : d + ' days' %></a>
+      <% }) %>
+    </nav>
+
+    <div class="stats-kpis">
+      <div><b><%= totals.visitors %></b><span>Visitors (unique per day)</span></div>
+      <div><b><%= totals.views %></b><span>Page views</span></div>
+      <div><b><%= totals.clicks %></b><span>Clicks</span></div>
+    </div>
+
+    <h2>Page views per day</h2>
+    <div class="stats-chart">
+      <% daily.forEach(function (d) { %>
+        <div style="height: <%= Math.round(d.views / maxDaily * 100) %>%" title="<%= d.day %>: <%= d.views %> views, <%= d.visitors %> visitors"></div>
+      <% }) %>
+    </div>
+    <div class="stats-axis"><span><%= daily[0] && daily[0].day %></span><span><%= daily.length && daily[daily.length - 1].day %></span></div>
+
+    <h2>Clicks</h2>
+    <% if (!clicks.length) { %><p>No clicks yet.</p><% } else { %>
+    <table>
+      <thead><tr><th>What was clicked</th><th>On page</th><th class="num">Clicks</th><th class="num">People</th></tr></thead>
+      <tbody>
+        <% clicks.forEach(function (c) { %>
+          <tr><td><%= c.label || '(no label)' %><% if (c.href) { %><small><%= c.href %></small><% } %></td><td><%= c.path %></td><td class="num"><%= c.clicks %></td><td class="num"><%= c.visitors %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+
+    <h2>Top pages</h2>
+    <% if (!pages.length) { %><p>No views yet.</p><% } else { %>
+    <table>
+      <thead><tr><th>Page</th><th class="num">Views</th><th class="num">Visitors</th></tr></thead>
+      <tbody>
+        <% pages.forEach(function (p) { %>
+          <tr><td><a href="<%= p.path %>"><%= p.path %></a></td><td class="num"><%= p.views %></td><td class="num"><%= p.visitors %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+
+    <h2>Where visitors came from</h2>
+    <% if (!referrers.length) { %><p>No data yet.</p><% } else { %>
+    <table>
+      <thead><tr><th>Source</th><th class="num">Visitors</th></tr></thead>
+      <tbody>
+        <% referrers.forEach(function (r) { %>
+          <tr><td><%= r.source %></td><td class="num"><%= r.visitors %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+
+    <h2>Devices</h2>
+    <% if (!devices.length) { %><p>No data yet.</p><% } else { %>
+    <table>
+      <thead><tr><th>Device</th><th class="num">Visitors</th></tr></thead>
+      <tbody>
+        <% devices.forEach(function (d) { %>
+          <tr><td><%= d.device %></td><td class="num"><%= d.visitors %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+
+    <p class="stats-note">First-party stats stored in NODE's own database. No cookies; a visitor is counted once per day from a hash that resets daily. Bots and visitors with Do Not Track are left out. Times are UTC.</p>
+  </div>
+</body>
+</html>
