@@ -1,3 +1,31 @@
+<%
+  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+  const change = (now, before) => {
+    if (!before) return '';
+    const pct = Math.round((now - before) / before * 100);
+    return (pct >= 0 ? '+' : '') + pct + '%';
+  };
+  const flag = (cc) => cc && /^[A-Z]{2}$/.test(cc)
+    ? String.fromCodePoint(...[...cc].map((c) => 0x1F1A5 + c.charCodeAt(0))) : '';
+  let regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+  const countryName = (cc) => !cc ? 'Unknown' : (regionNames ? regionNames.of(cc) : cc);
+  const where = (cc, extra) => (cc ? flag(cc) + ' ' + countryName(cc) : 'Unknown');
+  const ago = (d) => {
+    const m = Math.round((Date.now() - new Date(d)) / 60000);
+    if (m < 60) return m <= 1 ? 'just now' : m + ' min ago';
+    const h = Math.round(m / 60);
+    if (h < 24) return h + ' h ago';
+    const dd = Math.round(h / 24);
+    return dd === 1 ? 'yesterday' : dd + ' days ago';
+  };
+  const maskIp = (ip) => !ip ? '' : ip.includes(':') ? ip.split(':').slice(0, 3).join(':') + ':…' : ip.split('.').slice(0, 3).join('.') + '.x';
+  const tagName = { search: 'Search', ai: 'AI', social: 'Link preview', seo: 'SEO tool', monitor: 'Monitor', other: 'Other' };
+  const maxOf = (rows, key) => Math.max(1, ...rows.map((r) => r[key]));
+  const pct = (v, max) => Math.round(v / max * 100) + '%';
+  const maxDay = Math.max(1, ...daily.map((d) => d.views + d.bots));
+  const devTotal = devices.reduce((a, d) => a + d.visitors, 0) || 1;
+%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,97 +36,210 @@
   <meta name="robots" content="noindex">
   <%- themeCSS %>
   <style>
-    .stats-range { display: flex; gap: 8px; margin-bottom: 32px; font-size: 0.875rem; }
+    .admin.stats { max-width: 1040px; padding-top: 72px; }
+    .stats h2 { font-size: 1.125rem; margin: 48px 0 6px; }
+    .stats .stats-hint { font-size: 0.8125rem; color: var(--gray-mid); margin-bottom: 14px; }
+    .stats-range { display: flex; gap: 6px; margin-bottom: 32px; font-size: 0.875rem; }
     .stats-range a { padding: 4px 12px; border: 1px solid var(--gray-light); color: inherit; text-decoration: none; }
-    .stats-range a.on { background: var(--black, #111); color: #fff; border-color: transparent; }
-    .stats-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+    .stats-range a.on { background: var(--black); color: #fff; border-color: transparent; }
+    .stats-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     .stats-kpis div { border: 1px solid var(--gray-light); padding: 16px; }
     .stats-kpis b { display: block; font-size: 2rem; font-variant-numeric: tabular-nums; }
     .stats-kpis span { font-size: 0.8125rem; color: var(--gray-mid); }
-    .stats-chart { display: flex; align-items: flex-end; gap: 2px; height: 140px; margin-bottom: 6px; border-bottom: 1px solid var(--gray-light); }
-    .stats-chart div { flex: 1; background: #4D4D4D; min-height: 1px; }
-    .stats-chart div:hover { background: #111; }
-    .stats-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--gray-mid); margin-bottom: 40px; }
-    .admin h2 { font-size: 1.125rem; margin: 40px 0 12px; }
-    .admin td.num, .admin th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .admin td small { color: var(--gray-mid); display: block; word-break: break-all; }
-    .stats-note { font-size: 0.8125rem; color: var(--gray-mid); margin-top: 48px; }
+    .stats-kpis em { font-style: normal; font-size: 0.75rem; margin-left: 6px; color: #3a7a3a; }
+    .stats-kpis em.down { color: #a13a3a; }
+    .stats-legend { display: flex; gap: 16px; font-size: 0.75rem; color: var(--gray-mid); margin-bottom: 8px; }
+    .stats-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+    .stats-chart { display: flex; align-items: flex-end; gap: 2px; height: 160px; border-bottom: 1px solid var(--gray-light); }
+    .stats-chart .col { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; }
+    .stats-chart .p { background: var(--black); }
+    .stats-chart .b { background: #b9b9b4; }
+    .stats-chart .col:hover .p { background: #555; }
+    .stats-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--gray-mid); margin-top: 6px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .stats th { font-weight: 500; font-size: 0.75rem; color: var(--gray-mid); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stats td, .stats th { vertical-align: top; }
+    .stats .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stats td small { display: block; color: var(--gray-mid); font-size: 0.75rem; word-break: break-all; }
+    .stats .meter { position: relative; }
+    .stats .meter::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: var(--w); background: var(--gray-xlight); }
+    .stats .meter > * { position: relative; }
+    .stats .tag { display: inline-block; font-size: 0.6875rem; padding: 1px 6px; border: 1px solid var(--gray-light); margin-left: 6px; color: var(--gray-mid); }
+    .stats .tag.ai { border-color: #9a7cd1; color: #6a4ca1; }
+    .stats .tag.search { border-color: #6a9ad1; color: #3a6aa1; }
+    .stats .tag.social { border-color: #d19a6a; color: #a16a3a; }
+    .stats-note { font-size: 0.8125rem; color: var(--gray-mid); margin-top: 56px; line-height: 1.5; }
+    .stats-note a, .stats td a { color: inherit; }
+    @media (max-width: 760px) { .stats-kpis { grid-template-columns: 1fr 1fr; } .stats-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="admin">
+  <div class="admin stats">
     <h1>Site stats</h1>
     <p class="admin-sub"><a href="/">&larr; Back to site</a> · <a href="/admin/posts">Posts</a></p>
 
-    <nav class="stats-range">
+    <div class="stats-range">
       <% [7, 30, 90, 365].forEach(function (d) { %>
         <a href="?days=<%= d %>" class="<%= d === days ? 'on' : '' %>"><%= d === 365 ? '1 year' : d + ' days' %></a>
       <% }) %>
-    </nav>
+    </div>
 
     <div class="stats-kpis">
-      <div><b><%= totals.visitors %></b><span>Visitors (unique per day)</span></div>
-      <div><b><%= totals.views %></b><span>Page views</span></div>
-      <div><b><%= totals.clicks %></b><span>Clicks</span></div>
-    </div>
-
-    <h2>Page views per day</h2>
-    <div class="stats-chart">
-      <% daily.forEach(function (d) { %>
-        <div style="height: <%= Math.round(d.views / maxDaily * 100) %>%" title="<%= d.day %>: <%= d.views %> views, <%= d.visitors %> visitors"></div>
+      <% [['visitors', 'Visitors'], ['views', 'Page views (people)'], ['clicks', 'Clicks'], ['bots', 'Bot requests']].forEach(function (k) {
+           const c = change(totals[k[0]], prev[k[0]]); %>
+        <div><b><%= fmt(totals[k[0]]) %></b><span><%= k[1] %></span><% if (c) { %><em class="<%= c[0] === '-' ? 'down' : '' %>"><%= c %></em><% } %></div>
       <% }) %>
     </div>
-    <div class="stats-axis"><span><%= daily[0] && daily[0].day %></span><span><%= daily.length && daily[daily.length - 1].day %></span></div>
+
+    <h2>Traffic per day</h2>
+    <p class="stats-hint">Hover a day for exact numbers.</p>
+    <div class="stats-legend"><span><i style="background: var(--black)"></i>People (page views)</span><span><i style="background: #b9b9b4"></i>Bots (requests)</span></div>
+    <div class="stats-chart">
+      <% daily.forEach(function (d) { %>
+        <div class="col" title="<%= d.day %>: <%= d.views %> page views by <%= d.visitors %> people, <%= d.bots %> bot requests">
+          <div class="p" style="height: <%= d.views / maxDay * 100 %>%"></div>
+          <div class="b" style="height: <%= d.bots / maxDay * 100 %>%"></div>
+        </div>
+      <% }) %>
+    </div>
+    <div class="stats-axis"><span><%= daily.length && daily[0].day %></span><span><%= daily.length && daily[daily.length - 1].day %></span></div>
 
     <h2>Clicks</h2>
+    <p class="stats-hint">What people pressed, and on which page.</p>
     <% if (!clicks.length) { %><p>No clicks yet.</p><% } else { %>
     <table>
       <thead><tr><th>What was clicked</th><th>On page</th><th class="num">Clicks</th><th class="num">People</th></tr></thead>
       <tbody>
         <% clicks.forEach(function (c) { %>
-          <tr><td><%= c.label || '(no label)' %><% if (c.href) { %><small><%= c.href %></small><% } %></td><td><%= c.path %></td><td class="num"><%= c.clicks %></td><td class="num"><%= c.visitors %></td></tr>
+          <tr><td><%= c.label || '(no label)' %><% if (c.href) { %><small><%= c.href %></small><% } %></td><td><%= c.path %></td><td class="num"><%= fmt(c.clicks) %></td><td class="num"><%= fmt(c.visitors) %></td></tr>
         <% }) %>
       </tbody>
     </table>
     <% } %>
 
-    <h2>Top pages</h2>
-    <% if (!pages.length) { %><p>No views yet.</p><% } else { %>
+    <div class="stats-grid">
+      <div>
+        <h2>Top pages</h2>
+        <p class="stats-hint">People only.</p>
+        <% if (!pages.length) { %><p>No views yet.</p><% } else { const m = maxOf(pages, 'views'); %>
+        <table>
+          <thead><tr><th>Page</th><th class="num">Views</th><th class="num">People</th></tr></thead>
+          <tbody>
+            <% pages.forEach(function (p) { %>
+              <tr><td class="meter" style="--w: <%= pct(p.views, m) %>"><a href="<%= p.path %>"><%= p.path %></a></td><td class="num"><%= fmt(p.views) %></td><td class="num"><%= fmt(p.visitors) %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+      <div>
+        <h2>Where people came from</h2>
+        <p class="stats-hint">The site that sent them.</p>
+        <% if (!referrers.length) { %><p>No data yet.</p><% } else { const m = maxOf(referrers, 'visitors'); %>
+        <table>
+          <thead><tr><th>Source</th><th class="num">People</th></tr></thead>
+          <tbody>
+            <% referrers.forEach(function (r) { %>
+              <tr><td class="meter" style="--w: <%= pct(r.visitors, m) %>"><span><%= r.source %></span></td><td class="num"><%= fmt(r.visitors) %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div>
+        <h2>Countries and cities</h2>
+        <p class="stats-hint">People only. City is approximate.</p>
+        <% if (!countries.length) { %><p>No data yet.</p><% } else { const m = maxOf(countries, 'visitors'); %>
+        <table>
+          <thead><tr><th>Where</th><th class="num">People</th></tr></thead>
+          <tbody>
+            <% countries.forEach(function (c) { const cs = citiesBy[c.country] || []; %>
+              <tr><td class="meter" style="--w: <%= pct(c.visitors, m) %>"><span><%= where(c.country) %><% if (cs.length) { %><small><%= cs.map(function (x) { return x.city + ' ' + x.visitors; }).join(' · ') %></small><% } %></span></td><td class="num"><%= fmt(c.visitors) %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+      <div>
+        <h2>Networks</h2>
+        <p class="stats-hint">Who provides the visitor's internet: often names the organisation.</p>
+        <% if (!networks.length) { %><p>No data yet.</p><% } else { const m = maxOf(networks, 'visitors'); %>
+        <table>
+          <thead><tr><th>Network</th><th class="num">People</th></tr></thead>
+          <tbody>
+            <% networks.forEach(function (n) { %>
+              <tr><td class="meter" style="--w: <%= pct(n.visitors, m) %>"><span><%= n.network %></span></td><td class="num"><%= fmt(n.visitors) %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+        <h2>Devices</h2>
+        <% if (!devices.length) { %><p>No data yet.</p><% } else { const m = maxOf(devices, 'visitors'); %>
+        <table>
+          <tbody>
+            <% devices.forEach(function (d) { %>
+              <tr><td class="meter" style="--w: <%= pct(d.visitors, m) %>"><span><%= d.device.charAt(0).toUpperCase() + d.device.slice(1) %></span></td><td class="num"><%= fmt(d.visitors) %> · <%= Math.round(d.visitors / devTotal * 100) %>%</td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+    </div>
+
+    <h2>Bots</h2>
+    <p class="stats-hint">Automated visitors, by who they are. Full IP address kept for bots only (shown shortened here).</p>
+    <% if (!botList.length) { %><p>No bots yet.</p><% } else { %>
     <table>
-      <thead><tr><th>Page</th><th class="num">Views</th><th class="num">Visitors</th></tr></thead>
+      <thead><tr><th>Bot</th><th>From</th><th>Most fetched</th><th class="num">Requests</th><th class="num">Last seen</th></tr></thead>
       <tbody>
-        <% pages.forEach(function (p) { %>
-          <tr><td><a href="<%= p.path %>"><%= p.path %></a></td><td class="num"><%= p.views %></td><td class="num"><%= p.visitors %></td></tr>
+        <% botList.forEach(function (b) { %>
+          <tr>
+            <td><%= b.bot %><span class="tag <%= b.category %>"><%= tagName[b.category] || b.category %></span></td>
+            <td><%= where(b.country) %><small><%= b.network || 'Unknown network' %> · <%= maskIp(b.ip) %><%= b.ips > 1 ? ' (+' + (b.ips - 1) + ' more IPs)' : '' %></small></td>
+            <td><%= b.topPaths.join(' · ') %></td>
+            <td class="num"><%= fmt(b.hits) %></td>
+            <td class="num"><%= ago(b.last_seen) %></td>
+          </tr>
         <% }) %>
       </tbody>
     </table>
     <% } %>
 
-    <h2>Where visitors came from</h2>
-    <% if (!referrers.length) { %><p>No data yet.</p><% } else { %>
-    <table>
-      <thead><tr><th>Source</th><th class="num">Visitors</th></tr></thead>
-      <tbody>
-        <% referrers.forEach(function (r) { %>
-          <tr><td><%= r.source %></td><td class="num"><%= r.visitors %></td></tr>
-        <% }) %>
-      </tbody>
-    </table>
-    <% } %>
+    <div class="stats-grid">
+      <div>
+        <h2>Pages bots read most</h2>
+        <p class="stats-hint">What search engines and AI tools are learning about NODE.</p>
+        <% if (!botPages.length) { %><p>No data yet.</p><% } else { const m = maxOf(botPages, 'hits'); %>
+        <table>
+          <thead><tr><th>Page</th><th class="num">Requests</th><th class="num">Bots</th></tr></thead>
+          <tbody>
+            <% botPages.forEach(function (p) { %>
+              <tr><td class="meter" style="--w: <%= pct(p.hits, m) %>"><span><%= p.path %></span></td><td class="num"><%= fmt(p.hits) %></td><td class="num"><%= p.bots %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+      <div>
+        <h2>Scanners</h2>
+        <p class="stats-hint">Probing for weak spots. Normal background noise for any website<%= totals.scans ? ': ' + fmt(totals.scans) + ' attempts' : '' %>.</p>
+        <% if (!scanners.length) { %><p>None yet.</p><% } else { %>
+        <table>
+          <thead><tr><th>Tried</th><th>From</th><th class="num">Hits</th></tr></thead>
+          <tbody>
+            <% scanners.forEach(function (s) { %>
+              <tr><td><%= s.path %></td><td><%= where(s.country) %><small><%= s.network || '' %></small></td><td class="num"><%= fmt(s.hits) %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+    </div>
 
-    <h2>Devices</h2>
-    <% if (!devices.length) { %><p>No data yet.</p><% } else { %>
-    <table>
-      <thead><tr><th>Device</th><th class="num">Visitors</th></tr></thead>
-      <tbody>
-        <% devices.forEach(function (d) { %>
-          <tr><td><%= d.device %></td><td class="num"><%= d.visitors %></td></tr>
-        <% }) %>
-      </tbody>
-    </table>
-    <% } %>
-
-    <p class="stats-note">First-party stats stored in NODE's own database. No cookies; a visitor is counted once per day from a hash that resets daily. Bots and visitors with Do Not Track are left out. Times are UTC.</p>
+    <p class="stats-note">First-party stats stored in NODE's own database. No cookies. People are counted once per day from a code that resets daily; their IP addresses are never stored. Times are UTC.<br>IP geolocation by <a href="https://db-ip.com">DB-IP</a>.</p>
   </div>
 </body>
 </html>

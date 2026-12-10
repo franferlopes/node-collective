@@ -12,3 +12,6 @@ shell-snapshots/
 statsig/
 todos/
 *.jsonl
+
+# IP geolocation databases (DB-IP Lite), fetched at build time by scripts/fetch-geo.js
+data/geo/

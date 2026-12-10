@@ -6,12 +6,14 @@ const { pool } = require('./lib/db');
 const { buildLandingContext, buildThemeCSS } = require('./lib/landing-context');
 const missionsRouter = require('./routes/missions');
 const adminRouter = require('./routes/admin');
-const { analyticsRouter } = require('./lib/analytics');
+const { analyticsRouter, botLogger, ensureSchema } = require('./lib/analytics');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Analytics beacon parses its own raw body, so it goes before the body parsers.
+// Analytics: bots are logged server-side for every request (first), and the
+// browser beacon parses its own raw body, so both go before the body parsers.
+app.use(botLogger);
 app.use('/api', analyticsRouter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -115,3 +117,5 @@ app.use('/admin', adminRouter);
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);
 });
+
+ensureSchema().catch((err) => console.error('analytics: schema setup failed:', err.message));

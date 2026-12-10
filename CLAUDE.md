@@ -13,9 +13,9 @@ Express.js + EJS + Neon PostgreSQL, deployed on Render at nodeengineering.club.
 - `routes/missions.js` — `GET /missions`, `GET /missions/:slug` (published posts only)
 - `routes/admin.js` — `/admin/posts` CRUD, behind `lib/basic-auth.js`
 - `lib/db.js` — shared `pg` Pool (null if `DATABASE_URL` unset)
-- `lib/analytics.js` — first-party analytics: `POST /api/t` beacon (mounted before the body parsers), bot filter, daily-rotating visitor hash, writes `site_events`
+- `lib/analytics.js` — first-party analytics. `POST /api/t` beacon for people (mounted before the body parsers; daily-rotating visitor hash, no IPs stored) and `botLogger` middleware that logs crawlers, AI agents, link previews and scanners server-side with full IP. Location (country, city, network) from DB-IP Lite in `data/geo` (gitignored; downloaded by `scripts/fetch-geo.js` on `npm install`, CC BY 4.0 credit on /admin/stats). Creates its own tables at startup (`ensureSchema`), so it doesn't depend on the build running migrations
 - `public/js/t.js` — browser tracker (page views + real clicks, no cookies, respects Do Not Track; frames send clicks only). Loaded from `partials/seo.ejs` and the two sonar HTML pages; bump `?v=` when it changes. `data-track="Name"` on any element sets its click label
-- `/admin/stats` — stats dashboard (visitors, views, clicks, top pages, sources, devices), same Basic Auth as posts
+- `/admin/stats` — stats dashboard (visitors, views, clicks with period-over-period change, daily people vs bots, top pages, sources, countries/cities, networks, devices, bots, bot pages, scanners), same Basic Auth as posts
 - `lib/posts.js` — slugify/excerpt/date-format helpers
 - `lib/landing-context.js` — render context for the landing page
 - `views/layout.ejs` — landing page (Nav, Hero, About, Focus Areas, Team, Partners, Contact)
@@ -34,10 +34,12 @@ Express.js + EJS + Neon PostgreSQL, deployed on Render at nodeengineering.club.
 Neon project has two branches: `production` (wired to Render's `DATABASE_URL`)
 and `development` (for local work — see README's "Database branches").
 
-- `site_events` — `type (view|click), path, label, href, referrer_host, visitor (daily hash), device, created_at`. Added 2026-12-10.
+- `site_events` — people: `type (view|click), path, label, href, referrer_host, visitor (daily hash), device, country, city, network, created_at`. Added 2026-12-10.
+- `bot_hits` — bots: `bot, category (search|ai|social|seo|monitor|scanner|other), path, status, user_agent, ip, country, city, network, created_at`. Capped at 120 rows per IP per hour. Added 2026-12-10.
 
 ## External integrations
 - Google Fonts (Space Grotesk)
+- DB-IP Lite geolocation files (downloaded at install, read locally; no runtime calls)
 
 ## Recent changes
 - 2026-06-21 — Full NODE landing page built. Swiss International Typographic Style. Nav, Hero (ASV image bg), About (two-column), Focus Areas (3-card grid), Team photo, dark Contact/Footer. All brand assets embedded.

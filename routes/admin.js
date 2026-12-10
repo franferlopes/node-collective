@@ -78,36 +78,82 @@ router.get('/stats', async (req, res) => {
   if (!pool) return res.status(503).send('Database not configured');
 
   const days = [7, 30, 90, 365].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+  // days is whitelisted above, so it is safe to put in the SQL.
   const since = `NOW() - INTERVAL '${days} days'`;
+  const prevSince = `NOW() - INTERVAL '${days * 2} days'`;
   const q = (sql) => pool.query(sql).then((r) => r.rows);
+  const views = `site_events WHERE type = 'view' AND created_at > ${since}`;
+  const bots = `bot_hits WHERE category <> 'scanner' AND created_at > ${since}`;
 
-  const [totals, daily, pages, referrers, clicks, devices] = await Promise.all([
+  const [totals, prev, daily, clicks, pages, referrers, countries, cities, networks, devices,
+    botList, botPages, scanners] = await Promise.all([
     q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
-              COUNT(*) FILTER (WHERE type = 'click')::int AS clicks
+              COUNT(*) FILTER (WHERE type = 'click')::int AS clicks,
+              (SELECT COUNT(*)::int FROM ${bots}) AS bots,
+              (SELECT COUNT(*)::int FROM bot_hits WHERE category = 'scanner' AND created_at > ${since}) AS scans
        FROM site_events WHERE created_at > ${since}`),
-    q(`SELECT to_char(d, 'YYYY-MM-DD') AS day,
-              COALESCE(SUM((e.type = 'view')::int), 0)::int AS views,
-              COUNT(DISTINCT e.visitor) FILTER (WHERE e.type = 'view')::int AS visitors
+    q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
+              COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
+              COUNT(*) FILTER (WHERE type = 'click')::int AS clicks,
+              (SELECT COUNT(*)::int FROM bot_hits WHERE category <> 'scanner'
+                 AND created_at > ${prevSince} AND created_at <= ${since}) AS bots
+       FROM site_events WHERE created_at > ${prevSince} AND created_at <= ${since}`),
+    q(`SELECT to_char(d, 'DD Mon') AS day,
+              (SELECT COUNT(*)::int FROM site_events e WHERE e.type = 'view' AND e.created_at::date = d::date) AS views,
+              (SELECT COUNT(DISTINCT visitor)::int FROM site_events e WHERE e.type = 'view' AND e.created_at::date = d::date) AS visitors,
+              (SELECT COUNT(*)::int FROM bot_hits b WHERE b.category <> 'scanner' AND b.created_at::date = d::date) AS bots
        FROM generate_series((NOW() - INTERVAL '${days - 1} days')::date, NOW()::date, '1 day') d
-       LEFT JOIN site_events e ON e.created_at::date = d::date
-       GROUP BY d ORDER BY d`),
-    q(`SELECT path, COUNT(*)::int AS views, COUNT(DISTINCT visitor)::int AS visitors
-       FROM site_events WHERE type = 'view' AND created_at > ${since}
-       GROUP BY path ORDER BY views DESC LIMIT 25`),
-    q(`SELECT COALESCE(referrer_host, 'Direct / unknown') AS source, COUNT(DISTINCT visitor)::int AS visitors
-       FROM site_events WHERE type = 'view' AND created_at > ${since}
-       GROUP BY 1 ORDER BY visitors DESC LIMIT 15`),
+       ORDER BY d`),
     q(`SELECT label, href, path, COUNT(*)::int AS clicks, COUNT(DISTINCT visitor)::int AS visitors
        FROM site_events WHERE type = 'click' AND created_at > ${since}
        GROUP BY label, href, path ORDER BY clicks DESC LIMIT 40`),
+    q(`SELECT path, COUNT(*)::int AS views, COUNT(DISTINCT visitor)::int AS visitors
+       FROM ${views} GROUP BY path ORDER BY views DESC LIMIT 25`),
+    q(`SELECT COALESCE(referrer_host, 'Direct / unknown') AS source, COUNT(DISTINCT visitor)::int AS visitors
+       FROM ${views} GROUP BY 1 ORDER BY visitors DESC LIMIT 15`),
+    q(`SELECT country, COUNT(DISTINCT visitor)::int AS visitors
+       FROM ${views} GROUP BY country ORDER BY visitors DESC LIMIT 20`),
+    q(`SELECT country, city, COUNT(DISTINCT visitor)::int AS visitors
+       FROM ${views} AND city IS NOT NULL GROUP BY country, city ORDER BY visitors DESC LIMIT 200`),
+    q(`SELECT COALESCE(network, 'Unknown') AS network, COUNT(DISTINCT visitor)::int AS visitors
+       FROM ${views} GROUP BY 1 ORDER BY visitors DESC LIMIT 15`),
     q(`SELECT device, COUNT(DISTINCT visitor)::int AS visitors
-       FROM site_events WHERE type = 'view' AND created_at > ${since}
-       GROUP BY device ORDER BY visitors DESC`),
+       FROM ${views} GROUP BY device ORDER BY visitors DESC`),
+    q(`SELECT bot, category, COUNT(*)::int AS hits, MAX(created_at) AS last_seen,
+              MODE() WITHIN GROUP (ORDER BY country) AS country,
+              MODE() WITHIN GROUP (ORDER BY network) AS network,
+              MODE() WITHIN GROUP (ORDER BY ip) AS ip,
+              COUNT(DISTINCT ip)::int AS ips,
+              (ARRAY_AGG(path ORDER BY created_at DESC))[1:40] AS recent_paths
+       FROM ${bots} GROUP BY bot, category ORDER BY hits DESC LIMIT 40`),
+    q(`SELECT path, COUNT(*)::int AS hits, COUNT(DISTINCT bot)::int AS bots
+       FROM ${bots} GROUP BY path ORDER BY hits DESC LIMIT 15`),
+    q(`SELECT path, COUNT(*)::int AS hits,
+              MODE() WITHIN GROUP (ORDER BY country) AS country,
+              MODE() WITHIN GROUP (ORDER BY network) AS network
+       FROM bot_hits WHERE category = 'scanner' AND created_at > ${since}
+       GROUP BY path ORDER BY hits DESC LIMIT 15`),
   ]);
 
-  const maxDaily = Math.max(1, ...daily.map((d) => d.views));
-  res.render('admin/stats', { days, totals: totals[0], daily, maxDaily, pages, referrers, clicks, devices });
+  // Top 3 cities per country, for the Countries table
+  const citiesBy = {};
+  cities.forEach((c) => {
+    (citiesBy[c.country] = citiesBy[c.country] || []);
+    if (citiesBy[c.country].length < 3) citiesBy[c.country].push(c);
+  });
+
+  // Most fetched pages per bot (from its recent requests)
+  botList.forEach((b) => {
+    const counts = {};
+    (b.recent_paths || []).forEach((p) => { counts[p] = (counts[p] || 0) + 1; });
+    b.topPaths = Object.entries(counts).sort((x, y) => y[1] - x[1]).slice(0, 3).map((e) => e[0]);
+  });
+
+  res.render('admin/stats', {
+    days, totals: totals[0], prev: prev[0], daily, clicks, pages, referrers, countries, citiesBy,
+    networks, devices, botList, botPages, scanners,
+  });
 });
 
 module.exports = router;
