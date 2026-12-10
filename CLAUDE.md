@@ -13,9 +13,9 @@ Express.js + EJS + Neon PostgreSQL, deployed on Render at nodeengineering.club.
 - `routes/missions.js` — `GET /missions`, `GET /missions/:slug` (published posts only)
 - `routes/admin.js` — `/admin/posts` CRUD, behind `lib/basic-auth.js`
 - `lib/db.js` — shared `pg` Pool (null if `DATABASE_URL` unset)
-- `lib/analytics.js` — first-party analytics. `POST /api/t` beacon for people (mounted before the body parsers; daily-rotating visitor hash, no IPs stored) and `botLogger` middleware that logs crawlers, AI agents, link previews and scanners server-side with full IP. Location (country, city, network) from DB-IP Lite in `data/geo` (gitignored; downloaded by `scripts/fetch-geo.js` on `npm install`, CC BY 4.0 credit on /admin/stats). Creates its own tables at startup (`ensureSchema`), so it doesn't depend on the build running migrations
+- `lib/analytics.js` — first-party analytics. `POST /api/t` beacon for people (mounted before the body parsers; daily-rotating visitor hash, no IPs stored) and `botLogger` middleware that logs crawlers, AI agents, link previews and scanners server-side with full IP. Location (country, city, network) from DB-IP Lite in `data/geo` (gitignored; downloaded by `scripts/fetch-geo.js` on `npm install`, CC BY 4.0 credit on /admin/stats). Creates its own tables at startup (`ensureSchema`), so it doesn't depend on the build running migrations. Blocks scanners, SEO tools, anonymous scripts (no/non-browser user agent) and Bytespider with 403 (`BLOCK_CATEGORIES`/`BLOCK_BOTS`; robots.txt always allowed); search engines, AI assistants and link previews are allowed on purpose (NODE wants to show up in AI answers). The polite-ask list is `ROBOTS_BLOCKED` in server.js: keep both in step
 - `public/js/t.js` — browser tracker (page views + real clicks, no cookies, respects Do Not Track; frames send clicks only). Loaded from `partials/seo.ejs` and the two sonar HTML pages; bump `?v=` when it changes. `data-track="Name"` on any element sets its click label
-- `/admin/stats` — stats dashboard (visitors, views, clicks with period-over-period change, daily people vs bots, top pages, sources, countries/cities, networks, devices, bots, bot pages, scanners), same Basic Auth as posts
+- `/admin/stats` — stats dashboard (visitors, views, clicks with period-over-period change, daily people vs bots, top pages, sources, countries/cities, networks, devices, bots, bot pages, scanners), behind its own `STATS_PASSWORD` (owner only; posts keep `ADMIN_PASSWORD`; unset = locked)
 - `lib/posts.js` — slugify/excerpt/date-format helpers
 - `lib/landing-context.js` — render context for the landing page
 - `views/layout.ejs` — landing page (Nav, Hero, About, Focus Areas, Team, Partners, Contact)
@@ -35,7 +35,7 @@ Neon project has two branches: `production` (wired to Render's `DATABASE_URL`)
 and `development` (for local work — see README's "Database branches").
 
 - `site_events` — people: `type (view|click), path, label, href, referrer_host, visitor (daily hash), device, country, city, network, created_at`. Added 2026-12-10.
-- `bot_hits` — bots: `bot, category (search|ai|social|seo|monitor|scanner|other), path, status, user_agent, ip, country, city, network, created_at`. Capped at 120 rows per IP per hour. Added 2026-12-10.
+- `bot_hits` — bots: `bot, category (search|ai|social|seo|monitor|scanner|script|other), path, status, blocked, user_agent, ip, country, city, network, created_at`. Capped at 120 rows per IP per hour. Added 2026-12-10.
 
 ## External integrations
 - Google Fonts (Space Grotesk)

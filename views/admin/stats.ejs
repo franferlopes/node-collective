@@ -20,7 +20,7 @@
     return dd === 1 ? 'yesterday' : dd + ' days ago';
   };
   const maskIp = (ip) => !ip ? '' : ip.includes(':') ? ip.split(':').slice(0, 3).join(':') + ':…' : ip.split('.').slice(0, 3).join('.') + '.x';
-  const tagName = { search: 'Search', ai: 'AI', social: 'Link preview', seo: 'SEO tool', monitor: 'Monitor', other: 'Other' };
+  const tagName = { search: 'Search', ai: 'AI', social: 'Link preview', seo: 'SEO tool', monitor: 'Monitor', script: 'Script', other: 'Other' };
   const maxOf = (rows, key) => Math.max(1, ...rows.map((r) => r[key]));
   const pct = (v, max) => Math.round(v / max * 100) + '%';
   const maxDay = Math.max(1, ...daily.map((d) => d.views + d.bots));
@@ -68,6 +68,7 @@
     .stats .tag.ai { border-color: #9a7cd1; color: #6a4ca1; }
     .stats .tag.search { border-color: #6a9ad1; color: #3a6aa1; }
     .stats .tag.social { border-color: #d19a6a; color: #a16a3a; }
+    .stats .tag.blocked { border-color: #d16a6a; color: #fff; background: #c04a4a; }
     .stats-note { font-size: 0.8125rem; color: var(--gray-mid); margin-top: 56px; line-height: 1.5; }
     .stats-note a, .stats td a { color: inherit; }
     @media (max-width: 760px) { .stats-kpis { grid-template-columns: 1fr 1fr; } .stats-grid { grid-template-columns: 1fr; } }
@@ -190,14 +191,14 @@
     </div>
 
     <h2>Bots</h2>
-    <p class="stats-hint">Automated visitors, by who they are. Full IP address kept for bots only (shown shortened here).</p>
+    <p class="stats-hint">Automated visitors, by who they are. Full IP address kept for bots only (shown shortened here). SEO tools, anonymous scripts and Bytespider are refused<%= totals.blocked ? ': ' + fmt(totals.blocked) + ' requests blocked in this period, scanners included' : '' %>.</p>
     <% if (!botList.length) { %><p>No bots yet.</p><% } else { %>
     <table>
       <thead><tr><th>Bot</th><th>From</th><th>Most fetched</th><th class="num">Requests</th><th class="num">Last seen</th></tr></thead>
       <tbody>
         <% botList.forEach(function (b) { %>
           <tr>
-            <td><%= b.bot %><span class="tag <%= b.category %>"><%= tagName[b.category] || b.category %></span></td>
+            <td><%= b.bot %><span class="tag <%= b.category %>"><%= tagName[b.category] || b.category %></span><% if (b.blocked) { %><span class="tag blocked">Blocked<%= b.blocked < b.hits ? ' ' + b.blocked : '' %></span><% } %></td>
             <td><%= where(b.country) %><small><%= b.network || 'Unknown network' %> · <%= maskIp(b.ip) %><%= b.ips > 1 ? ' (+' + (b.ips - 1) + ' more IPs)' : '' %></small></td>
             <td><%= b.topPaths.join(' · ') %></td>
             <td class="num"><%= fmt(b.hits) %></td>
@@ -225,7 +226,7 @@
       </div>
       <div>
         <h2>Scanners</h2>
-        <p class="stats-hint">Probing for weak spots. Normal background noise for any website<%= totals.scans ? ': ' + fmt(totals.scans) + ' attempts' : '' %>.</p>
+        <p class="stats-hint">Probing for weak spots. Normal background noise for any website, and all refused<%= totals.scans ? ': ' + fmt(totals.scans) + ' attempts' : '' %>.</p>
         <% if (!scanners.length) { %><p>None yet.</p><% } else { %>
         <table>
           <thead><tr><th>Tried</th><th>From</th><th class="num">Hits</th></tr></thead>

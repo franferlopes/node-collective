@@ -33,6 +33,8 @@ connection string so local testing never touches live site data.
 - `PORT` — Server port (default: 3000)
 - `ADMIN_PASSWORD` — password for `/admin/posts` (HTTP Basic Auth, any
   username works, only the password is checked)
+- `STATS_PASSWORD` — separate password for `/admin/stats` (site analytics).
+  If unset, the stats page stays locked.
 
 ## Endpoints
 

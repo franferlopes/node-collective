@@ -87,8 +87,14 @@ app.get('/contact', (req, res) => {
 const SITE_URL = 'https://www.nodeengineering.club';
 const STATIC_PAGES = ['/', '/missions', '/engineering-club', '/missions/namibia-2026', '/missions/njord-2026', '/missions/njord-2025', '/missions/marine-tech-forum-2026', '/team', '/publications', '/contact', '/support'];
 
+// Bots we don't want are asked to stay away here, and refused with 403 by
+// botLogger (lib/analytics.js) if they come anyway. Keep the two lists in step.
+const ROBOTS_BLOCKED = ['AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'BLEXBot',
+  'serpstatbot', 'SeekportBot', 'Barkrowler', 'rogerbot', 'Bytespider'];
+
 app.get('/robots.txt', (_req, res) => {
-  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+  const blocked = ROBOTS_BLOCKED.map((b) => `User-agent: ${b}\nDisallow: /\n`).join('\n');
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\n\n${blocked}\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 });
 
 app.get('/sitemap.xml', async (_req, res) => {

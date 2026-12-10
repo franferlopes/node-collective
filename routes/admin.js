@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const { pool } = require('../lib/db');
-const { requireAdmin } = require('../lib/basic-auth');
+const { requireAdmin, requireStats } = require('../lib/basic-auth');
 const { slugify, formatDate } = require('../lib/posts');
 
-router.use(requireAdmin);
+// /admin/stats has its own password (STATS_PASSWORD); everything else uses ADMIN_PASSWORD.
+router.use((req, res, next) => (req.path === '/stats' ? requireStats : requireAdmin)(req, res, next));
 
 router.get('/posts', async (req, res) => {
   if (!pool) return res.status(503).send('Database not configured');
@@ -91,7 +92,8 @@ router.get('/stats', async (req, res) => {
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
               COUNT(*) FILTER (WHERE type = 'click')::int AS clicks,
               (SELECT COUNT(*)::int FROM ${bots}) AS bots,
-              (SELECT COUNT(*)::int FROM bot_hits WHERE category = 'scanner' AND created_at > ${since}) AS scans
+              (SELECT COUNT(*)::int FROM bot_hits WHERE category = 'scanner' AND created_at > ${since}) AS scans,
+              (SELECT COUNT(*)::int FROM bot_hits WHERE blocked AND created_at > ${since}) AS blocked
        FROM site_events WHERE created_at > ${since}`),
     q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
@@ -121,6 +123,7 @@ router.get('/stats', async (req, res) => {
     q(`SELECT device, COUNT(DISTINCT visitor)::int AS visitors
        FROM ${views} GROUP BY device ORDER BY visitors DESC`),
     q(`SELECT bot, category, COUNT(*)::int AS hits, MAX(created_at) AS last_seen,
+              COUNT(*) FILTER (WHERE blocked)::int AS blocked,
               MODE() WITHIN GROUP (ORDER BY country) AS country,
               MODE() WITHIN GROUP (ORDER BY network) AS network,
               MODE() WITHIN GROUP (ORDER BY ip) AS ip,
