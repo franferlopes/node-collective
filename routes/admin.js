@@ -87,7 +87,7 @@ router.get('/stats', async (req, res) => {
   const bots = `bot_hits WHERE category <> 'scanner' AND created_at > ${since}`;
 
   const [totals, prev, daily, clicks, pages, referrers, countries, cities, networks, devices,
-    botList, botPages, scanners] = await Promise.all([
+    botList, botPages, scanners, loyalty, returningPages] = await Promise.all([
     q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
               COUNT(*) FILTER (WHERE type = 'click')::int AS clicks,
@@ -137,7 +137,19 @@ router.get('/stats', async (req, res) => {
               MODE() WITHIN GROUP (ORDER BY network) AS network
        FROM bot_hits WHERE category = 'scanner' AND created_at > ${since}
        GROUP BY path ORDER BY hits DESC LIMIT 15`),
+    // New vs returning: one row per visitor-day, bucketed by the browser's visit count
+    q(`SELECT CASE WHEN n IS NULL THEN 'Unknown' WHEN n = 1 THEN 'First visit'
+                   WHEN n <= 3 THEN '2 to 3 visits' WHEN n <= 9 THEN '4 to 9 visits' ELSE '10+ visits' END AS bucket,
+              COUNT(*)::int AS visitors
+       FROM (SELECT visitor, MAX(visit_n) AS n FROM ${views} GROUP BY visitor) v
+       GROUP BY 1`),
+    q(`SELECT path, COUNT(*)::int AS views FROM ${views} AND visit_n > 1
+       GROUP BY path ORDER BY views DESC LIMIT 8`),
   ]);
+  const order = ['First visit', '2 to 3 visits', '4 to 9 visits', '10+ visits', 'Unknown'];
+  loyalty.sort((a, b) => order.indexOf(a.bucket) - order.indexOf(b.bucket));
+  const newCount = (loyalty.find((l) => l.bucket === 'First visit') || {}).visitors || 0;
+  const returningCount = loyalty.filter((l) => /visits$/.test(l.bucket)).reduce((a, l) => a + l.visitors, 0);
 
   // Top 3 cities per country, for the Countries table
   const citiesBy = {};
@@ -155,7 +167,7 @@ router.get('/stats', async (req, res) => {
 
   res.render('admin/stats', {
     days, totals: totals[0], prev: prev[0], daily, clicks, pages, referrers, countries, citiesBy,
-    networks, devices, botList, botPages, scanners,
+    networks, devices, botList, botPages, scanners, loyalty, returningPages, newCount, returningCount,
   });
 });
 

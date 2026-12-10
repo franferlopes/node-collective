@@ -1,5 +1,5 @@
 /* NODE first-party analytics: page views + clicks -> /api/t (see lib/analytics.js).
-   No cookies, no personal data. Add data-track="Name" to any element to give it a clear label. */
+   No cookies, no personal data; an anonymous visit count lives in localStorage (see footer note). Add data-track="Name" to any element to give it a clear label. */
 (function () {
   if (navigator.doNotTrack === '1' || /^\/admin/.test(location.pathname)) return;
   function send(o) {
@@ -9,7 +9,17 @@
     else fetch('/api/t', { method: 'POST', body: body, keepalive: true });
   }
   // Embedded frames (e.g. the sonar viewer inside its page) send clicks only, so one visit is one view.
-  if (window.top === window) send({ t: 'view', r: document.referrer });
+  // Anonymous visit counter kept in this browser only: { n: visits, d: last visit day }.
+  // No ID, nothing personal; it only tells us new vs returning. Same day = same visit.
+  function visitNumber() {
+    try {
+      var today = new Date().toISOString().slice(0, 10);
+      var v = JSON.parse(localStorage.getItem('node_visits') || 'null') || { n: 0, d: '' };
+      if (v.d !== today) { v.n = (v.n || 0) + 1; v.d = today; localStorage.setItem('node_visits', JSON.stringify(v)); }
+      return v.n;
+    } catch (e) { return 0; } // storage blocked (private mode etc.): unknown
+  }
+  if (window.top === window) send({ t: 'view', r: document.referrer, v: visitNumber() });
   document.addEventListener('click', function (ev) {
     if (!ev.isTrusted) return; // ignore clicks fired by page code, count only real ones
     var el = ev.target.closest && ev.target.closest('[data-track], a[href], button');
