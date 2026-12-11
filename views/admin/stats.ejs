@@ -187,14 +187,14 @@
 
     <div class="stats-grid">
       <div>
-        <h2>Countries and cities</h2>
-        <p class="stats-hint">People only. City is approximate.</p>
+        <h2>Countries</h2>
+        <p class="stats-hint">People only.</p>
         <% if (!countries.length) { %><p>No data yet.</p><% } else { const m = maxOf(countries, 'visitors'); %>
         <table>
           <thead><tr><th>Where</th><th class="num">People</th></tr></thead>
           <tbody>
-            <% countries.forEach(function (c) { const cs = citiesBy[c.country] || []; %>
-              <tr><td class="meter" style="--w: <%= pct(c.visitors, m) %>"><span><%= where(c.country) %><% if (cs.length) { %><small><%= cs.map(function (x) { return x.city + ' ' + x.visitors; }).join(' · ') %></small><% } %></span></td><td class="num"><%= fmt(c.visitors) %></td></tr>
+            <% countries.forEach(function (c) { %>
+              <tr><td class="meter" style="--w: <%= pct(c.visitors, m) %>"><span><%= where(c.country) %></span></td><td class="num"><%= fmt(c.visitors) %></td></tr>
             <% }) %>
           </tbody>
         </table>
