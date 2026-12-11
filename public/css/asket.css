@@ -54,3 +54,15 @@
   .ask-sec { padding: 64px 20px; } .ask-specs { grid-template-columns: 1fr 1fr; } .ask-two, .ask-line { grid-template-columns: 1fr; gap: 32px; }
   .ask-table thead { display: none; } .ask-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--gray-light); } .ask-table td { display: block; border: 0; padding: 2px 0; }
 }
+@supports (height: 100svh) { .ask-stage { height: calc(100svh - 64px); } }
+/* phones on their side and small unfolded screens: text left, boat right */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ask-stage { min-height: 0; }
+  .ask-title, .ask-card { left: 20px; right: auto; top: 14px; width: 42%; max-width: 340px; }
+  .ask-card { background: none; padding: 0; }
+  .ask-title h1 { font-size: 2.25rem; } .ask-title p { font-size: .9375rem; margin-top: 8px; }
+  .ask-card h2 { font-size: 1.25rem; margin-bottom: 4px; } .ask-card > p { font-size: .8125rem; line-height: 1.4; margin-bottom: 6px; } .ask-card dl div { padding: 3px 0; font-size: .75rem; gap: 10px; } .ask-card-n { margin-bottom: 4px; }
+  .ask-bar { left: 20px; right: 20px; bottom: 10px; flex-direction: row; align-items: center; }
+  .ask-chips button, .ask-explode { padding: 8px 12px; font-size: .8125rem; }
+  .ask-hint { display: none; }
+}

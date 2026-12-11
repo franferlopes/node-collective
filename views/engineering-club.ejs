@@ -11,7 +11,7 @@
   <%- themeCSS %>
 <style>
 .ec-sec{padding:80px 48px;border-top:1px solid rgba(0,0,0,.12)}
-.ec-rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:32px 40px;counter-reset:r}
+.ec-rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:32px 40px;counter-reset:r}
 .ec-rules li{counter-increment:r}
 .ec-rules li:before{content:counter(r,decimal-leading-zero);display:block;font-size:13px;letter-spacing:.08em;opacity:.55;margin-bottom:8px}
 .ec-rules strong{display:block;font-size:20px;margin-bottom:6px}

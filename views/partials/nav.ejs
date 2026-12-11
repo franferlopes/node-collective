@@ -32,6 +32,17 @@
     }
     btn.addEventListener('click', function() { set(!nav.classList.contains('is-open')); });
     nav.querySelectorAll('#nav-menu a').forEach(function(a) { a.addEventListener('click', function() { set(false); }); });
+    // Touch screens wide enough for the full menu (tablets, unfolded phones): first tap on About opens its list, second tap goes there.
+    var sub = nav.querySelector('.has-sub'), touch = false;
+    sub.firstElementChild.addEventListener('pointerdown', function(e) { touch = e.pointerType === 'touch'; });
+    sub.firstElementChild.addEventListener('click', function(e) {
+      if (touch && innerWidth > 768 && !sub.classList.contains('is-open')) { e.preventDefault(); sub.classList.add('is-open'); }
+      else sub.classList.remove('is-open');
+      touch = false;
+    });
+    document.addEventListener('pointerdown', function(e) { if (!sub.contains(e.target)) sub.classList.remove('is-open'); });
+    // Unfolding or rotating with the mobile menu open: close it.
+    matchMedia('(min-width: 769px)').addEventListener('change', function() { set(false); });
     // Highlight the page you are on (mission pages count as Missions, pages in the dropdown as About).
     var here = location.pathname;
     nav.querySelectorAll('#nav-menu a').forEach(function(a) {

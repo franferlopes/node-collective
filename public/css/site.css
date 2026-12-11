@@ -41,7 +41,7 @@ nav .logo-link svg { height: 32px; width: auto; }
 nav ul {
   list-style: none;
   display: flex;
-  gap: 36px;
+  gap: clamp(14px, calc(6vw - 32px), 36px);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -679,7 +679,7 @@ nav .sub {
 /* Invisible bridge so the menu stays open while the pointer moves down to it */
 nav .sub::before { content: ''; position: absolute; left: 0; right: 0; top: -22px; height: 22px; }
 nav .sub a { display: block; padding: 10px 20px; }
-nav li.has-sub:hover .sub, nav li.has-sub:focus-within .sub { display: flex; }
+nav li.has-sub:hover .sub, nav li.has-sub:focus-within .sub, nav li.has-sub.is-open .sub { display: flex; }
 @media (min-width: 769px) {
   nav ul { overflow: visible; }
 }
@@ -930,3 +930,7 @@ nav .nav-cta a:hover { background: var(--black); color: var(--white); }
   nav li.has-sub > a::after { content: ''; display: inline-block; width: 11px; height: 5px; margin-left: 8px; vertical-align: 2px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; box-sizing: border-box; transition: height .2s, vertical-align .2s; }
   nav li.has-sub:hover > a::after, nav li.has-sub:focus-within > a::after { height: 8px; vertical-align: .5px; }
 }
+
+/* In-between screens: tablets, unfolded phones, phones on their side */
+@media (max-width: 1024px) { .values-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-height: 560px) { .hero { padding-top: 88px; padding-bottom: 32px; } .hero-label { display: none; } .hero h1 { margin-bottom: 12px; } }

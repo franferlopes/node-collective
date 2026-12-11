@@ -78,6 +78,7 @@
     sel = sel === k ? null : k;
     chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.k === sel)); });
     stage.classList.toggle('has-card', !!sel);
+    chips.forEach(function (c) { if (c.dataset.k === sel) c.parentNode.scrollTo({ left: c.offsetLeft - c.parentNode.offsetLeft - 40, behavior: 'smooth' }); });
     if (sel) {
       var d = INFO[sel]; card.innerHTML = '';
       var n = document.createElement('div'); n.className = 'ask-card-n'; n.textContent = d.n; card.appendChild(n);
@@ -135,15 +136,17 @@
       if (u.fn !== 'hull' || u.base > .5) m.material.depthWrite = m.material.opacity > .6;
     });
     // frame the boat: pull back and look higher as it opens
-    var wide = W > 820, fit = wide ? 1 : Math.max(1, .95 / cam.aspect);
-    var dist = (wide ? Math.max(3500, 5000 / cam.aspect) * (1 + s * .38) : 2500 + 3900 * .62 / cam.aspect + s * 1500), ty = 190 + s * 60;
+    var wide = W > 820 || W > H * 1.3, fit = wide ? 1 : Math.max(1, .95 / cam.aspect);
+    var dist = (wide ? Math.max(3500, 5000 / cam.aspect) * (1 + s * .38) : 2500 + 3900 * .62 / cam.aspect + s * (sel ? 2100 : 1500)), ty = 190 + s * 60;
     if (wide) cam.setViewOffset(W, H, -W * (.11 + (sel ? .04 : 0)), 0, W, H); else cam.setViewOffset(W, H, 0, sel ? -H * .12 : -H * .02, W, H);
     cam.position.set(Math.cos(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, -Math.sin(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam);
-    Object.keys(LAB).forEach(function (n) {
-      var L = LAB[n]; v3.fromArray(L[1]).add(groups[L[0]].position).project(cam); labels[n].style.transform = 'translate(' + ((v3.x + 1) / 2 * W) + 'px,' + ((1 - v3.y) / 2 * H) + 'px) translateY(-50%)';
-      labels[n].classList.toggle('on', ready && s > .8 && (!sel || sel === n));
-    });
+    var pos = Object.keys(LAB).map(function (n) {
+      var L = LAB[n]; v3.fromArray(L[1]).add(groups[L[0]].position).project(cam); 
+      labels[n].classList.toggle('on', ready && s > .8 && (!sel || sel === n)); return { n: n, x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H };
+    }).sort(function (a, b) { return a.y - b.y; });
+    // keep neighbouring labels readable
+    pos.forEach(function (p, i) { if (i && !sel) p.y = Math.max(p.y, pos[i - 1].y + 22); labels[p.n].style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) translateY(-50%)'; });
     if (busy && vis) raf = requestAnimationFrame(frame);
   }
   window._ask = { pick: pick, open: function (v) { manual = v; spin = false; sync(); kick(); }, look: function (a, b) { yaw = yawTo = a; pitch = pitchTo = b; spin = false; kick(); } };
