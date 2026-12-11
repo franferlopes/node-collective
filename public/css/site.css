@@ -924,3 +924,9 @@ nav .nav-cta a:hover { background: var(--black); color: var(--white); }
 
 /* Support us */
 .support-lead { font-size: 1.125rem; line-height: 1.6; max-width: 640px; margin-bottom: 40px; color: #333; }
+
+/* Two short lines next to About: there is a menu under it */
+@media (min-width: 769px) {
+  nav li.has-sub > a::after { content: ''; display: inline-block; width: 11px; height: 5px; margin-left: 8px; vertical-align: 2px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; box-sizing: border-box; transition: height .2s, vertical-align .2s; }
+  nav li.has-sub:hover > a::after, nav li.has-sub:focus-within > a::after { height: 8px; vertical-align: .5px; }
+}
