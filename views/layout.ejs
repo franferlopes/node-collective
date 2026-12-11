@@ -1,6 +1,6 @@
 <%#
   NODE Landing Page — Swiss International Typographic Style
-  Sections: Nav, Hero, About, Values, Focus Areas, Partners, Team, Contact/Footer (same order as the nav)
+  Sections: Nav, Hero, About, Values, Focus Areas, Engineering Club, Partners, Gallery, Contact/Footer
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -116,23 +116,6 @@
     </div>
   </section>
 
-  <!-- ENGINEERING CLUB -->
-  <section class="about" id="club">
-    <h2 class="section-label">Engineering Club</h2>
-    <div class="about-grid">
-      <div class="about-text">
-        <p class="about-lead">Upskill, Innovate, Impact.</p>
-        <p>The NODE Engineering Club is where IAAC students learn by building: a club run on volunteer effort and curiosity, open to anyone who wants to contribute, whatever their technical experience.</p>
-        <p><a class="btn btn-dark" href="/engineering-club">Meet the Engineering Club</a></p>
-      </div>
-      <aside class="about-meta"><dl>
-        <div><dt>This year</dt><dd>45 sign-ups</dd></div>
-        <div><dt>Leadership</dt><dd>Rotates every year</dd></div>
-        <div><dt>Flagship</dt><dd>ASKET at Njord</dd></div>
-      </dl></aside>
-    </div>
-  </section>
-
   <!-- FOCUS AREAS -->
   <section class="focus" id="focus">
     <h2 class="section-label">Focus Areas</h2>
@@ -155,10 +138,36 @@
     </div>
   </section>
 
+  <!-- ENGINEERING CLUB -->
+  <section class="about" id="club">
+    <h2 class="section-label">Engineering Club</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p class="about-lead">Upskill, Innovate, Impact.</p>
+        <p>The NODE Engineering Club is where IAAC students learn by building: a club run on volunteer effort and curiosity, open to anyone who wants to contribute, whatever their technical experience.</p>
+        <p><a class="btn btn-dark" href="/engineering-club">Meet the Engineering Club</a></p>
+      </div>
+      <aside class="about-meta"><dl>
+        <div><dt>This year</dt><dd>45 sign-ups</dd></div>
+        <div><dt>Leadership</dt><dd>Rotates every year</dd></div>
+        <div><dt>Flagship</dt><dd>ASKET at Njord</dd></div>
+      </dl></aside>
+    </div>
+  </section>
+
   <!-- PARTNERS -->
   <section class="partners" id="partners">
     <h2 class="section-label">Partners</h2>
-<%- include('partials/partner-logos') %>
+    <div class="partners-logos">
+      <a href="https://iaac.net" target="_blank" rel="noopener"><img src="/images/partners/partner-1.svg" alt="IAAC" loading="lazy"></a>
+      <a href="https://lamaquina.io" target="_blank" rel="noopener"><img src="/images/partners/partner-2.svg" alt="LaMaquina" loading="lazy"></a>
+      <a href="https://ceruleansonar.com" target="_blank" rel="noopener"><img src="/images/partners/partner-3.svg" alt="Cerulean Sonars" loading="lazy"></a>
+      <a href="https://fablabbcn.org" target="_blank" rel="noopener"><img src="/images/partners/partner-4.svg" alt="FabLab IAAC" loading="lazy"></a>
+      <a href="https://www.kelpforestfoundation.org" target="_blank" rel="noopener"><img src="/images/partners/partner-5.svg?v=2" alt="Kelp Forest Foundation" loading="lazy"></a>
+      <a href="https://www.kelp.blue" target="_blank" rel="noopener"><img src="/images/partners/partner-8.png" alt="Kelp Blue" class="logo-stacked" loading="lazy"></a>
+      <a href="https://www.open-cosmos.com" target="_blank" rel="noopener"><img src="/images/partners/partner-6.svg" alt="Open Cosmos" loading="lazy"></a>
+      <a href="https://www.seabots.eu" target="_blank" rel="noopener"><img src="/images/partners/partner-7.svg" alt="Seabots" loading="lazy"></a>
+    </div>
   </section>
 
   <!-- TEAM -->

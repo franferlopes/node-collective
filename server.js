@@ -65,13 +65,10 @@ app.get('/', (_req, res) => {
 app.get('/support', (req, res) => {
   res.render('support', { formKey: process.env.WEB3FORMS_KEY || '', sent: req.query.sent === '1' });
 });
-// Values and Focus Areas are sections of /about.
-['values', 'focus-areas'].forEach((p) => app.get(`/${p}`, (_req, res) => res.redirect(301, `/about#${p}`)));
 
 // The contact form lives on Support us; old links keep working.
 app.get('/contact', (req, res) => res.redirect(301, `/support${req.query.sent === '1' ? '?sent=1' : ''}#contact`));
 
-['about', 'partners'].forEach((p) => app.get(`/${p}`, (_req, res) => res.render(p)));
 
 app.get('/engineering-club', (_req, res) => {
   res.render('engineering-club');
@@ -92,7 +89,7 @@ app.get('/publications', (_req, res) => {
 // Crawl files for search engines and AI search. Mission posts from the
 // database are added to the sitemap when the database is available.
 const SITE_URL = 'https://www.nodeengineering.club';
-const STATIC_PAGES = ['/', '/asket', '/missions', '/engineering-club', '/missions/namibia-2026', '/missions/njord-2026', '/missions/njord-2025', '/missions/marine-tech-forum-2026', '/about', '/partners', '/team', '/publications', '/support'];
+const STATIC_PAGES = ['/', '/asket', '/missions', '/engineering-club', '/missions/namibia-2026', '/missions/njord-2026', '/missions/njord-2025', '/missions/marine-tech-forum-2026', '/team', '/publications', '/support'];
 
 // Bots we don't want are asked to stay away here, and refused with 403 by
 // botLogger (lib/analytics.js) if they come anyway. Keep the two lists in step.

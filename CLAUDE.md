@@ -20,7 +20,6 @@ Express.js + EJS + Neon PostgreSQL, deployed on Render at nodeengineering.club.
 - `lib/landing-context.js` — render context for the landing page
 - `views/layout.ejs` — landing page (Nav, Hero, About, Focus Areas, Team, Partners, Contact)
 - `views/support.ejs` — Support us page: ways to help plus the contact form (Web3Forms when `WEB3FORMS_KEY` is set, else mailto). `/contact` redirects here
-- `views/about.ejs` (with Our Values and Focus Areas), `partners.ejs` — the About pages, next to Team and Publications in the dropdown; logos shared via `partials/partner-logos.ejs`
 - `views/team.ejs`, `views/publications.ejs` — Team and Publications (archive list) pages
 - `views/partials/seo.ejs` — shared title/meta/Open Graph/JSON-LD tags; default share image is `public/images/share-banner.png`
 - `views/missions/` — mission list/detail templates

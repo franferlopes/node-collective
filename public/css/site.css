@@ -922,10 +922,5 @@ nav .nav-cta a:hover { background: var(--black); color: var(--white); }
 .missions .mission-panel .mission-featured-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .missions .mission-panel .mission-featured-row { grid-template-columns: 1fr; } }
 
-/* About pages and Support us */
+/* Support us */
 .support-lead { font-size: 1.125rem; line-height: 1.6; max-width: 640px; margin-bottom: 40px; color: #333; }
-.about-links { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.about-links a { display: block; border-top: 2px solid var(--black); padding-top: 14px; font-weight: 500; color: var(--black); text-decoration: none; }
-.about-links a:hover { opacity: .6; }
-.partners .text-link { margin-top: 56px; }
-@media (max-width: 768px) { .about-links { grid-template-columns: 1fr; } }
