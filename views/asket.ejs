@@ -1,0 +1,94 @@
+<%
+  // Facts from the ASKET technical document, hardware tracker and assembly manual (Nov 2026). To be confirmed by Max.
+  const info = {
+    hull: { n: '01', title: 'Hull and lid', text: 'A trimaran in one piece, printed by La Máquina in Barcelona with a robot arm, in recycled PETG. The sealed lid on top keeps the electronics dry.', specs: [['Size', '1.5 x 0.7 x 0.4 m'], ['Material', 'Recycled PETG'], ['Hull weight', 'About 18 kg'], ['Lid print', '26 hours']] },
+    prop: { n: '02', title: 'Propulsion', text: 'Two electric thrusters under the stern. There is no rudder: the boat turns by running one faster than the other.', specs: [['Thrusters', '2 x Blue Robotics T200'], ['Cruise', '2 knots'], ['Maximum', '4 knots']] },
+    energy: { n: '03', title: 'Power', text: 'Batteries low in the hull for stability. All thruster power passes through one main relay, so the emergency stop cuts it whatever the software is doing.', specs: [['Batteries', 'Lithium polymer, 4S'], ['Safety', 'Independent emergency stop'], ['Supplies', '5 V and 12 V']] },
+    brain: { n: '04', title: 'Computer', text: 'An on-board computer runs our ROS 2 software. A motherboard designed by the team connects it to the thrusters, lights and safety circuit.', specs: [['Computer', 'NVIDIA Jetson AGX Orin'], ['Autopilot', 'Pixhawk 4'], ['Software', 'ROS 2']] },
+    eyes: { n: '05', title: 'Sonar and camera', text: 'The sonar hangs under the bow, tilted to look sideways through the water and build a 3D picture of what is below. A stereo camera looks ahead.', specs: [['Sonar', 'Cerulean Omniscan 3D 450 SS'], ['Camera', 'Luxonis OAK-D-LR']] },
+    comms: { n: '06', title: 'Radio and positioning', text: 'A carbon-fibre mast lifts the antennas. One radio link carries data, a separate remote control drives the boat, and satellite positioning gives place and heading.', specs: [['Data link', '5 GHz, tested to 2.1 km'], ['Remote control', '2.4 GHz ExpressLRS'], ['Positioning', 'Dual-antenna GNSS']] }
+  };
+  const faq = [
+    ['What is ASKET?', 'ASKET is an autonomous surface vessel: a small electric boat that surveys what is under the water and above it. It is designed and built by NODE, an engineering collective at IAAC in Barcelona.'],
+    ['What can ASKET do?', 'ASKET can follow a planned route, carry out tasks and be trained for routine work such as monitoring and surveying. Its sonar records what is below the surface while its camera looks above it. In November 2026 it surveyed a jetty and a kelp farm with Kelp Blue in Lüderitz, Namibia.'],
+    ['How accurate is the data?', 'Everything ASKET records is geolocated: each sonar point has its place on the map. In Lüderitz, we laid the sonar data over satellite images with a detail of about one metre.'],
+    ['Can it handle wind?', 'On 27 November 2026 ASKET surveyed the jetty in Lüderitz in about 16 knots of wind (30 km/h), with gusts of about 25 knots (46 km/h). These figures are estimates from weather records.'],
+    ['How is ASKET made?', 'It is 3D printed in three places. La Máquina printed the hull in Barcelona with a robot arm, in one piece of recycled PETG. The lid and brim were printed by Amnova Tech in Cape Town, South Africa. Our team printed the other parts in Lüderitz, Namibia.'],
+    ['How big is it?', 'About 1.5 metres long, 0.7 metres wide and 0.4 metres high, and around 25 kg ready to launch.']
+  ];
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <%- include('partials/seo', { title: 'ASKET 2.0, our autonomous surface vessel | NODE', description: 'ASKET 2.0 is a 3D-printed autonomous surface vessel by NODE, built to see both at the surface and under the water. Take it apart in 3D and see how it works.', path: '/asket', schema: { '@context': 'https://schema.org', '@type': 'FAQPage', about: { '@type': 'Thing', name: 'ASKET 2.0', description: '3D-printed autonomous surface vessel designed and built by NODE at IAAC Barcelona.' }, mainEntity: faq.map(f => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) } }) %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <%- themeCSS %>
+  <link rel="stylesheet" href="/css/asket.css?v=2">
+</head>
+<body>
+  <%- include('partials/nav') %>
+
+  <div class="ask-stage-wrap" id="ask-wrap" style="margin-top: 64px">
+    <div class="ask-stage" id="ask-stage">
+      <canvas id="ask-canvas" aria-label="3D model of ASKET. Drag to turn it."></canvas>
+      <div class="ask-load" id="ask-load">Loading ASKET</div>
+      <div class="ask-title"><h1>ASKET 2.0</h1><p>Our autonomous surface vessel. Printed by a robot arm in Barcelona, built to see both at the surface and under the water.</p></div>
+      <div class="ask-card" id="ask-card" aria-live="polite"></div>
+      <div class="ask-hint">Scroll to take it apart. Drag to turn.</div>
+      <div class="ask-bar">
+        <div class="ask-chips" role="group" aria-label="Parts of ASKET"><% Object.keys(info).forEach(k => { %><button type="button" data-k="<%= k %>" data-track="ASKET part: <%= info[k].title %>" aria-pressed="false"><%= info[k].title %></button><% }) %></div>
+        <button type="button" class="ask-explode" id="ask-explode" data-track="ASKET: take apart">Take it apart</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="ask-sec"><div class="ask-in">
+    <div class="section-label">At a glance</div>
+    <dl class="ask-specs">
+      <div><dt>Type</dt><dd>Trimaran, electric</dd></div><div><dt>Size</dt><dd>1.5 x 0.7 x 0.4 m</dd></div><div><dt>Weight, ready to launch</dt><dd>About 25 kg</dd></div><div><dt>Speed</dt><dd>2 to 4 knots</dd></div>
+      <div><dt>Hull</dt><dd>Recycled PETG</dd></div><div><dt>Radio range tested</dt><dd>2.1 km</dd></div><div><dt>Wind on a survey, estimated</dt><dd>16 knots, gusts of 25</dd></div><div><dt>Main sensor</dt><dd>3D sonar</dd></div>
+    </dl>
+  </div></section>
+
+  <section class="ask-sec alt"><div class="ask-in ask-two">
+    <div><div class="section-label">How it's made</div><h2 class="big">One hull, one print, one robot arm</h2><p class="mission-text">La Máquina printed the hull in Barcelona, nose up and in a single piece, with a robot arm and recycled PETG.</p><p style="margin-top: 32px"><a class="btn-live" href="https://rhino3dzine.com/stories/emerging-voices/asket-2-0-buoyancy-drag-and-the-limits-of-a-robotic-print/" target="_blank" rel="noopener" data-track="ASKET: Rhino3Dzine article">Read the story in Rhino3Dzine<span class="btn-live-arrow" aria-hidden="true">&nearr;</span></a></p></div>
+    <div class="ask-photos"><img src="/images/asket/robot-print.jpg" alt="La Máquina's robot arm printing the ASKET 2.0 hull" loading="lazy"><img src="/images/asket/hull-printed.jpg" alt="The finished ASKET 2.0 hull, standing nose up in the workshop" loading="lazy"></div>
+  </div></section>
+
+  <section class="ask-sec"><div class="ask-in">
+    <div class="section-label">Printed parts</div><h2 class="big">Almost everything you see came out of a printer</h2>
+    <table class="ask-table"><thead><tr><th>Part</th><th>What it does</th><th>Printed by</th><th>Print time</th></tr></thead><tbody>
+      <tr><td>Hull</td><td>The boat itself</td><td>La Máquina, Barcelona</td><td></td></tr>
+      <tr><td>Lid</td><td>Closes the electronics bay and carries the mast</td><td>Amnova Tech, Cape Town</td><td>26 hours</td></tr>
+      <tr><td>Brim</td><td>Seals the lid to the hull</td><td>Amnova Tech, Cape Town</td><td>18 hours</td></tr>
+      <tr><td>Inner box</td><td>Holds the electronics inside the hull</td><td>Our team, Lüderitz</td><td>23 hours</td></tr>
+      <tr><td>Sonar mount</td><td>Holds the sonar at about 45 degrees</td><td>Our team, Lüderitz</td><td>14 hours</td></tr>
+      <tr><td>Motor mounts</td><td>Hold the two thrusters</td><td>Our team, Lüderitz</td><td>4 hours</td></tr>
+    </tbody></table>
+  </div></section>
+
+  <section class="ask-sec alt"><div class="ask-in">
+    <div class="section-label">Where it has been</div>
+    <ul class="ask-line">
+      <li><a href="/missions/njord-2025"><span>August 2025, Norway</span><strong>Njord 2025</strong><p>ASKET's first autonomous ship challenge, in Trondheim.</p></a></li>
+      <li><a href="/missions/njord-2026"><span>August 2026, Norway</span><strong>Njord 2026</strong><p>Back in Trondheim with ASKET 2.0.</p></a></li>
+      <li><a href="/missions/namibia-2026"><span>November 2026, Namibia</span><strong>Kelp Blue</strong><p>Surveying a jetty and a kelp farm with sonar in Lüderitz, in wind of about 16 knots (30 km/h) on 27 November.</p></a></li>
+    </ul>
+    <p style="margin-top: 48px"><a class="btn-live" href="/missions/namibia-2026/sonar/">See what its sonar saw<span class="btn-live-arrow" aria-hidden="true">&rarr;</span></a></p>
+  </div></section>
+
+  <section class="ask-sec"><div class="ask-in"><div class="section-label">Questions</div><div class="ask-faq">
+    <% faq.forEach((f, i) => { %><details<%= i === 0 ? ' open' : '' %>><summary><%= f[0] %></summary><p><%= f[1] %></p></details><% }) %>
+  </div></div></section>
+
+  <%- include('partials/footer') %>
+  <script type="application/json" id="ask-info"><%- JSON.stringify(info).replace(/</g, '\\u003c') %></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/js/asket.js?v=7"></script>
+</body>
+</html>

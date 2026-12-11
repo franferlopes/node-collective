@@ -7,18 +7,18 @@
   </button>
   <ul id="nav-menu">
     <li class="has-sub">
-      <a href="/#about">About</a>
+      <a href="/about">About</a>
       <ul class="sub">
-        <li><a href="/#values">Our Values</a></li>
-        <li><a href="/#focus">Focus Areas</a></li>
-        <li><a href="/#partners">Partners</a></li>
+        <li><a href="/values">Our Values</a></li>
+        <li><a href="/focus-areas">Focus Areas</a></li>
+        <li><a href="/partners">Partners</a></li>
+        <li><a href="/team">The Team</a></li>
+        <li><a href="/publications">Publications</a></li>
       </ul>
     </li>
-    <li><a href="/team">The Team</a></li>
+    <li><a href="/asket">ASKET</a></li>
     <li><a href="/missions">Missions</a></li>
     <li><a href="/engineering-club">Engineering Club</a></li>
-    <li><a href="/publications">Publications</a></li>
-    <li><a href="/contact">Contact</a></li>
     <li class="nav-cta"><a href="/support">Support us</a></li>
   </ul>
 </nav>
@@ -35,11 +35,13 @@
     }
     btn.addEventListener('click', function() { set(!nav.classList.contains('is-open')); });
     nav.querySelectorAll('#nav-menu a').forEach(function(a) { a.addEventListener('click', function() { set(false); }); });
-    // Highlight the page you are on (mission pages count as Missions).
+    // Highlight the page you are on (mission pages count as Missions, pages in the dropdown as About).
     var here = location.pathname;
-    nav.querySelectorAll('#nav-menu > li > a').forEach(function(a) {
+    nav.querySelectorAll('#nav-menu a').forEach(function(a) {
       var p = a.getAttribute('href');
-      if (p !== '/#about' && (here === p || here.indexOf(p + '/') === 0)) a.classList.add('active');
+      if (here !== p && here.indexOf(p + '/') !== 0) return;
+      a.classList.add('active');
+      var top = a.closest('.has-sub'); if (top) top.firstElementChild.classList.add('active');
     });
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape') set(false); });
   })();

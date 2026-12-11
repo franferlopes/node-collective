@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <%- include('partials/seo', {"title": "Support NODE", "description": "Help NODE build its next autonomous surface vehicle and run more field missions.", "path": "/support", "schema": {"@context": "https://schema.org", "@type": "WebPage", "name": "Support NODE", "url": "https://www.nodeengineering.club/support", "about": {"@id": "https://www.nodeengineering.club/#org"}}}) %>
+  <%- include('partials/seo', {"title": "Support us and contact | NODE", "description": "Support NODE with funding, hardware or expertise, or get in touch about partnerships, missions, press or joining the team.", "path": "/support", "schema": {"@context": "https://schema.org", "@type": "ContactPage", "name": "Support us and contact | NODE", "url": "https://www.nodeengineering.club/support", "about": {"@id": "https://www.nodeengineering.club/#org"}}}) %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -15,29 +15,90 @@
   <%- include('partials/nav') %>
 
   <section class="page-header">
-    <h1>Support NODE</h1>
-    <p>Help us build our next autonomous surface vehicle and run more missions.</p>
+    <h1>Support us</h1>
+    <p>Help us build our next autonomous vessel and run more missions, or just get in touch.</p>
   </section>
 
-  <section class="support">
-    <div class="support-grid">
-      <div class="support-text">
-        <h3>What your support unlocks</h3>
-        <p>
-          NODE runs on student time and donated parts. Our next build is a new ASV
-          to take on more field missions: more rivers, more ports, more coastline
-          monitored. Every contribution, whether it's funding, hardware, or
-          expertise, goes directly into getting the next hull in the water.
-        </p>
-      </div>
-      <aside class="support-cta">
-        <a class="button" href="mailto:node.engineering.club@gmail.com?subject=Supporting%20NODE">Get in touch</a>
-        <p>We're setting up a dedicated funding channel. For now, email us and we'll follow up directly.</p>
+  <section class="focus" id="support">
+    <h2 class="section-label">Ways to help</h2>
+    <p class="support-lead">NODE runs on student time and donated parts. Every contribution goes directly into getting the next hull in the water.</p>
+    <div class="focus-grid">
+      <div class="focus-card"><div class="focus-card-number">01</div><h3>Funding</h3><p>Help pay for parts, travel and field missions.</p><a class="text-link" href="#contact" data-topic="Sponsorship" data-track="Support: Funding">Offer funding &rarr;</a></div>
+      <div class="focus-card"><div class="focus-card-number">02</div><h3>Hardware</h3><p>Give or lend us sensors, electronics, materials or machine time.</p><a class="text-link" href="#contact" data-topic="Hardware" data-track="Support: Hardware">Offer hardware &rarr;</a></div>
+      <div class="focus-card"><div class="focus-card-number">03</div><h3>Expertise</h3><p>Share what you know about boats, robotics, the sea or running a project.</p><a class="text-link" href="#contact" data-topic="Expertise" data-track="Support: Expertise">Offer expertise &rarr;</a></div>
+    </div>
+  </section>
+
+  <section class="contact-page" id="contact">
+    <h2 class="section-label">Contact</h2>
+    <div class="contact-page-grid">
+      <%#
+        With WEB3FORMS_KEY set, the form posts to Web3Forms, which emails the
+        NODE inbox. Without it, submitting opens the visitor's email app instead.
+      %>
+      <% if (sent) { %>
+        <div class="contact-sent" role="status">
+          <h3>Thanks, your message is on its way.</h3>
+          <p>We usually reply within a few days.</p>
+        </div>
+      <% } else { %>
+      <form class="contact-form" method="POST" action="https://api.web3forms.com/submit" data-key="<%= formKey ? 'yes' : '' %>">
+        <% if (formKey) { %>
+          <input type="hidden" name="access_key" value="<%= formKey %>">
+          <input type="hidden" name="subject" value="New message from nodeengineering.club">
+          <input type="hidden" name="redirect" value="https://www.nodeengineering.club/support?sent=1#contact">
+          <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off">
+        <% } %>
+        <label>Name<input type="text" name="name" required autocomplete="name"></label>
+        <label>Email<input type="email" name="email" required autocomplete="email"></label>
+        <label>Organisation <em>optional</em><input type="text" name="organisation" autocomplete="organization"></label>
+        <label>Topic
+          <select name="topic">
+            <option>Partnership</option>
+            <option>Sponsorship</option>
+            <option>Hardware</option>
+            <option>Expertise</option>
+            <option>Missions and research</option>
+            <option>Academia</option>
+            <option>Joining NODE</option>
+            <option>Press</option>
+            <option>Something else</option>
+          </select>
+        </label>
+        <label>Message<textarea name="message" rows="6" required></textarea></label>
+        <button type="submit">Send message</button>
+      </form>
+      <% } %>
+      <aside class="contact-page-meta">
+        <dl>
+          <div><dt>Email</dt><dd><a href="mailto:node.engineering.club@gmail.com">node.engineering.club@gmail.com</a></dd></div>
+          <div><dt>Where</dt><dd>IAAC Barcelona<br>Carrer de Pujades, 102<br>08005 Barcelona</dd></div>
+          <div><dt>Follow</dt><dd><a href="https://www.linkedin.com/company/node-engineering-club/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.instagram.com/node_ec/" target="_blank" rel="noopener">Instagram</a> · <a href="https://github.com/NODE-Engineering-Club" target="_blank" rel="noopener">GitHub</a></dd></div>
+        </dl>
       </aside>
     </div>
   </section>
 
-  <%- include('partials/footer') %>
+  <script>
+    // No form service configured yet: hand the message to the visitor's email app.
+    var form = document.querySelector('.contact-form');
+    if (form && !form.dataset.key) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var d = new FormData(form);
+        var body = d.get('message') + '\n\n' + d.get('name') + (d.get('organisation') ? ', ' + d.get('organisation') : '') + '\n' + d.get('email');
+        location.href = 'mailto:node.engineering.club@gmail.com?subject=' + encodeURIComponent(d.get('topic') + ': message from the website') + '&body=' + encodeURIComponent(body);
+      });
+    }
+  
+    // "Offer funding / hardware / expertise" and ?topic= pick the topic in the form.
+    var topic = form && form.querySelector('select[name=topic]');
+    function setTopic(t) { if (topic && [].some.call(topic.options, function(o) { return o.value === t; })) topic.value = t; }
+    setTopic(new URLSearchParams(location.search).get('topic'));
+    document.querySelectorAll('[data-topic]').forEach(function(a) { a.addEventListener('click', function() { setTopic(a.dataset.topic); }); });
+  </script>
+
+  <%- include('partials/footer', { compact: true }) %>
 
 </body>
 </html>

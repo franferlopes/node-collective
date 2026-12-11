@@ -1,6 +1,6 @@
 <%#
   NODE Landing Page — Swiss International Typographic Style
-  Sections: Nav, Hero, About, Values, Focus Areas, Partners, Team, Contact/Footer (same order as the nav)
+  Sections: Nav, Hero, About, Engineering Club, Partners, Gallery, Contact/Footer. Values and Focus Areas have their own pages.
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -28,6 +28,7 @@
       <p>NODE builds autonomous systems at the intersection of design, engineering and robotics: on real missions with partners, and through our Engineering Club at IAAC.</p>
       <div class="hero-actions">
         <a class="btn btn-dark" href="/missions">See our missions</a>
+        <a class="btn btn-light" href="/asket">Meet ASKET 2.0</a>
         <a class="btn btn-light" href="/support">Support NODE</a>
       </div>
     </div>
@@ -62,8 +63,7 @@
       <div class="about-text">
         <p class="about-lead">We don't just research, we deploy.</p>
         <p>NODE started as a student and alumni collective founded at the Institute for Advanced Architecture of Catalonia (IAAC), building autonomous systems at the intersection of design, engineering, and robotics, rooted in open-source principles and student–industry collaboration.</p>
-        <p>We see technology as a creative playground. NODE exists to make robotics genuinely accessible, and to prove that architects, designers and engineers can build real autonomous systems together, whatever their background.</p>
-        <p>Today NODE runs missions with partners in the field, like our survey with Kelp Blue in Namibia, and the NODE Engineering Club, where students learn by building.</p>
+        <a class="text-link" href="/about">More about NODE &rarr;</a>
       </div>
       <aside class="about-meta">
         <dl>
@@ -88,32 +88,6 @@
     </div>
   </section>
 
-  <!-- VALUES -->
-  <section class="values" id="values">
-    <h2 class="section-label">Our Values</h2>
-    <div class="values-grid">
-      <div class="value">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-        <h4>Innovation</h4>
-        <p>We push boundaries in autonomy, design and engineering.</p>
-      </div>
-      <div class="value">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/></svg>
-        <h4>Ownership</h4>
-        <p>When something is ours, we make the decisions it needs and see it through.</p>
-      </div>
-      <div class="value">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>
-        <h4>Collaboration</h4>
-        <p>We build as a team, across disciplines and borders.</p>
-      </div>
-      <div class="value">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
-        <h4>Openness</h4>
-        <p>We share what we build: code, designs, data and lessons.</p>
-      </div>
-    </div>
-  </section>
 
   <!-- ENGINEERING CLUB -->
   <section class="about" id="club">
@@ -132,41 +106,11 @@
     </div>
   </section>
 
-  <!-- FOCUS AREAS -->
-  <section class="focus" id="focus">
-    <h2 class="section-label">Focus Areas</h2>
-    <div class="focus-grid">
-      <div class="focus-card">
-        <div class="focus-card-number">01</div>
-        <h3>Marine Autonomy</h3>
-        <p>ASV design and deployment for rivers, ports, and coastal environments. We build systems that operate reliably in the field, not just in simulation.</p>
-      </div>
-      <div class="focus-card">
-        <div class="focus-card-number">02</div>
-        <h3>Sensor Integration</h3>
-        <p>Full data pipeline: sensor selection, onboard processing, and visualization. From raw signal to actionable intelligence, end-to-end.</p>
-      </div>
-      <div class="focus-card">
-        <div class="focus-card-number">03</div>
-        <h3>Open Research</h3>
-        <p>International competitions, academic partnerships, and open-source systems. We publish our work so others can build on it.</p>
-      </div>
-    </div>
-  </section>
 
   <!-- PARTNERS -->
   <section class="partners" id="partners">
     <h2 class="section-label">Partners</h2>
-    <div class="partners-logos">
-      <a href="https://iaac.net" target="_blank" rel="noopener"><img src="/images/partners/partner-1.svg" alt="IAAC" loading="lazy"></a>
-      <a href="https://lamaquina.io" target="_blank" rel="noopener"><img src="/images/partners/partner-2.svg" alt="LaMaquina" loading="lazy"></a>
-      <a href="https://ceruleansonar.com" target="_blank" rel="noopener"><img src="/images/partners/partner-3.svg" alt="Cerulean Sonars" loading="lazy"></a>
-      <a href="https://fablabbcn.org" target="_blank" rel="noopener"><img src="/images/partners/partner-4.svg" alt="FabLab IAAC" loading="lazy"></a>
-      <a href="https://www.kelpforestfoundation.org" target="_blank" rel="noopener"><img src="/images/partners/partner-5.svg?v=2" alt="Kelp Forest Foundation" loading="lazy"></a>
-      <a href="https://www.kelp.blue" target="_blank" rel="noopener"><img src="/images/partners/partner-8.png" alt="Kelp Blue" class="logo-stacked" loading="lazy"></a>
-      <a href="https://www.open-cosmos.com" target="_blank" rel="noopener"><img src="/images/partners/partner-6.svg" alt="Open Cosmos" loading="lazy"></a>
-      <a href="https://www.seabots.eu" target="_blank" rel="noopener"><img src="/images/partners/partner-7.svg" alt="Seabots" loading="lazy"></a>
-    </div>
+    <%- include('partials/partner-logos') %>
   </section>
 
   <!-- TEAM -->

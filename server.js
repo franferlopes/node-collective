@@ -61,9 +61,14 @@ app.get('/', (_req, res) => {
   res.render('layout', buildLandingContext());
 });
 
-app.get('/support', (_req, res) => {
-  res.render('support');
+// Support us, with the contact form. WEB3FORMS_KEY is the Web3Forms access key tied to the NODE inbox.
+app.get('/support', (req, res) => {
+  res.render('support', { formKey: process.env.WEB3FORMS_KEY || '', sent: req.query.sent === '1' });
 });
+// The contact form lives on Support us; old links keep working.
+app.get('/contact', (req, res) => res.redirect(301, `/support${req.query.sent === '1' ? '?sent=1' : ''}#contact`));
+
+['about', 'values', 'focus-areas', 'partners'].forEach((p) => app.get(`/${p}`, (_req, res) => res.render(p)));
 
 app.get('/engineering-club', (_req, res) => {
   res.render('engineering-club');
@@ -73,19 +78,18 @@ app.get('/team', (_req, res) => {
   res.render('team');
 });
 
-app.get('/publications', (_req, res) => {
-  res.render('publications');
+app.get('/asket', (_req, res) => {
+  res.render('asket');
 });
 
-// WEB3FORMS_KEY is the Web3Forms access key tied to the NODE inbox.
-app.get('/contact', (req, res) => {
-  res.render('contact', { formKey: process.env.WEB3FORMS_KEY || '', sent: req.query.sent === '1' });
+app.get('/publications', (_req, res) => {
+  res.render('publications');
 });
 
 // Crawl files for search engines and AI search. Mission posts from the
 // database are added to the sitemap when the database is available.
 const SITE_URL = 'https://www.nodeengineering.club';
-const STATIC_PAGES = ['/', '/missions', '/engineering-club', '/missions/namibia-2026', '/missions/njord-2026', '/missions/njord-2025', '/missions/marine-tech-forum-2026', '/team', '/publications', '/contact', '/support'];
+const STATIC_PAGES = ['/', '/asket', '/missions', '/engineering-club', '/missions/namibia-2026', '/missions/njord-2026', '/missions/njord-2025', '/missions/marine-tech-forum-2026', '/about', '/values', '/focus-areas', '/partners', '/team', '/publications', '/support'];
 
 // Bots we don't want are asked to stay away here, and refused with 403 by
 // botLogger (lib/analytics.js) if they come anyway. Keep the two lists in step.

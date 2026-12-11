@@ -19,8 +19,9 @@ Express.js + EJS + Neon PostgreSQL, deployed on Render at nodeengineering.club.
 - `lib/posts.js` — slugify/excerpt/date-format helpers
 - `lib/landing-context.js` — render context for the landing page
 - `views/layout.ejs` — landing page (Nav, Hero, About, Focus Areas, Team, Partners, Contact)
-- `views/support.ejs` — Support NODE page
-- `views/team.ejs`, `views/publications.ejs`, `views/contact.ejs` — Team, Publications (archive list) and Contact (form via Web3Forms when `WEB3FORMS_KEY` is set, else mailto) pages
+- `views/support.ejs` — Support us page: ways to help plus the contact form (Web3Forms when `WEB3FORMS_KEY` is set, else mailto). `/contact` redirects here
+- `views/about.ejs`, `values.ejs`, `focus-areas.ejs`, `partners.ejs` — the About dropdown pages (with Team and Publications); logos shared via `partials/partner-logos.ejs`
+- `views/team.ejs`, `views/publications.ejs` — Team and Publications (archive list) pages
 - `views/partials/seo.ejs` — shared title/meta/Open Graph/JSON-LD tags; default share image is `public/images/share-banner.png`
 - `views/missions/` — mission list/detail templates
 - `views/admin/` — admin post list + edit templates (intentionally utilitarian, doesn't match the marketing site)

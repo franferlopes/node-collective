@@ -2,7 +2,7 @@
 
 > NODE is a student and alumni collective founded in 2024 at the Institute for Advanced Architecture of Catalonia (IAAC) in Barcelona. We design and build open-source autonomous surface vehicles (ASVs) for marine data collection and environmental monitoring, and take them to international competitions and real field missions.
 
-- Vessel: ASKET, an autonomous surface vessel with a 3D-printed hull, camera and LiDAR perception and a ROS 2 navigation stack.
+- Vessel: [ASKET 2.0](https://www.nodeengineering.club/asket), an autonomous surface vessel with a 3D-printed hull, 3D sonar, a camera and ROS 2 software.
 - Values: innovation, curiosity, collaboration and openness.
 - Contact: node.engineering.club@gmail.com
 
@@ -15,11 +15,12 @@
 
 ## More
 
-- [Home](https://www.nodeengineering.club/): about NODE, focus areas, team, values and partners.
+- [Home](https://www.nodeengineering.club/): what NODE does and its latest mission.
+- [About NODE](https://www.nodeengineering.club/about), [Our Values](https://www.nodeengineering.club/values), [Focus Areas](https://www.nodeengineering.club/focus-areas), [Partners](https://www.nodeengineering.club/partners)
+- [Engineering Club](https://www.nodeengineering.club/engineering-club): where IAAC students learn by building.
 - [The Team](https://www.nodeengineering.club/team): the people behind NODE and their roles.
 - [Publications](https://www.nodeengineering.club/publications): technical reports and press features.
-- [Contact](https://www.nodeengineering.club/contact): contact form for partnerships, sponsorship and joining.
-- [Support NODE](https://www.nodeengineering.club/support): how to sponsor or support the next vessel and missions.
+- [Support us and contact](https://www.nodeengineering.club/support): how to help, and the contact form for partnerships, sponsorship and joining.
 - [LinkedIn](https://www.linkedin.com/company/node-engineering-club/)
 - [Instagram](https://www.instagram.com/node_ec/)
 - [GitHub](https://github.com/NODE-Engineering-Club)

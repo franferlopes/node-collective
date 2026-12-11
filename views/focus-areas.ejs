@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <%- include('partials/seo', {"title": "Focus Areas | NODE", "description": "What NODE works on: marine autonomy, sensor integration and open research.", "path": "/focus-areas", "schema": {"@context": "https://schema.org", "@type": "AboutPage", "name": "Focus Areas | NODE", "url": "https://www.nodeengineering.club/focus-areas", "about": {"@id": "https://www.nodeengineering.club/#org"}}}) %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <%- themeCSS %>
+</head>
+<body>
+
+  <%- include('partials/nav') %>
+
+  <section class="page-header">
+    <h1>Focus Areas</h1>
+    <p>What we work on.</p>
+  </section>
+
+  <section class="focus">
+    <div class="focus-grid">
+      <div class="focus-card">
+        <div class="focus-card-number">01</div>
+        <h2>Marine Autonomy</h2>
+        <p>ASV design and deployment for rivers, ports, and coastal environments. We build systems that operate reliably in the field, not just in simulation.</p>
+      </div>
+      <div class="focus-card">
+        <div class="focus-card-number">02</div>
+        <h2>Sensor Integration</h2>
+        <p>Full data pipeline: sensor selection, onboard processing, and visualization. From raw signal to actionable intelligence, end-to-end.</p>
+      </div>
+      <div class="focus-card">
+        <div class="focus-card-number">03</div>
+        <h2>Open Research</h2>
+        <p>International competitions, academic partnerships, and open-source systems. We publish our work so others can build on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <%- include('partials/footer') %>
+
+</body>
+</html>

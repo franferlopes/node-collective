@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <%- include('partials/seo', {"title": "About | NODE", "description": "NODE is a student and alumni collective at IAAC Barcelona building open-source autonomous systems, on real missions and through its Engineering Club.", "path": "/about", "schema": {"@context": "https://schema.org", "@type": "AboutPage", "name": "About | NODE", "url": "https://www.nodeengineering.club/about", "about": {"@id": "https://www.nodeengineering.club/#org"}}}) %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <%- themeCSS %>
+</head>
+<body>
+
+  <%- include('partials/nav') %>
+
+  <section class="page-header">
+    <h1>About NODE</h1>
+    <p>We don't just research, we deploy.</p>
+  </section>
+
+  <section class="about">
+    <div class="about-grid">
+      <div class="about-text">
+        <p>NODE started as a student and alumni collective founded at the Institute for Advanced Architecture of Catalonia (IAAC), building autonomous systems at the intersection of design, engineering, and robotics, rooted in open-source principles and student–industry collaboration.</p>
+        <p>We see technology as a creative playground. NODE exists to make robotics genuinely accessible, and to prove that architects, designers and engineers can build real autonomous systems together, whatever their background.</p>
+        <p>Today NODE runs missions with partners in the field, like our survey with Kelp Blue in Namibia, and the NODE Engineering Club, where students learn by building.</p>
+      </div>
+      <aside class="about-meta">
+        <dl>
+          <div>
+            <dt>Founded</dt>
+            <dd>2024</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>IAAC Barcelona</dd>
+          </div>
+          <div>
+            <dt>Sector</dt>
+            <dd>Autonomous Systems</dd>
+          </div>
+          <div>
+            <dt>Type</dt>
+            <dd>Open-Source Research Collective</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+    <ul class="about-links">
+      <li><a href="/values">Our Values</a></li>
+      <li><a href="/focus-areas">Focus Areas</a></li>
+      <li><a href="/partners">Partners</a></li>
+      <li><a href="/team">The Team</a></li>
+      <li><a href="/publications">Publications</a></li>
+    </ul>
+  </section>
+
+  <%- include('partials/footer') %>
+
+</body>
+</html>
