@@ -16,7 +16,7 @@
 ## More
 
 - [Home](https://www.nodeengineering.club/): what NODE does and its latest mission.
-- [About NODE](https://www.nodeengineering.club/about), [Our Values](https://www.nodeengineering.club/values), [Focus Areas](https://www.nodeengineering.club/focus-areas), [Partners](https://www.nodeengineering.club/partners)
+- [About NODE](https://www.nodeengineering.club/about): who we are, our values and focus areas. [Partners](https://www.nodeengineering.club/partners)
 - [Engineering Club](https://www.nodeengineering.club/engineering-club): where IAAC students learn by building.
 - [The Team](https://www.nodeengineering.club/team): the people behind NODE and their roles.
 - [Publications](https://www.nodeengineering.club/publications): technical reports and press features.
