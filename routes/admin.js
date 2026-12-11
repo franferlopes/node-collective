@@ -112,8 +112,12 @@ router.get('/stats', async (req, res) => {
        GROUP BY label, href, path ORDER BY clicks DESC LIMIT 40`),
     q(`SELECT path, COUNT(*)::int AS views, COUNT(DISTINCT visitor)::int AS visitors
        FROM ${views} GROUP BY path ORDER BY views DESC LIMIT 25`),
-    q(`SELECT COALESCE(referrer_host, 'Direct / unknown') AS source, COUNT(DISTINCT visitor)::int AS visitors
-       FROM ${views} GROUP BY 1 ORDER BY visitors DESC LIMIT 15`),
+    // One source per visitor per day: the first outside site that sent them. Moving between
+    // NODE pages has no outside referrer, so it must not count as "Direct / unknown".
+    q(`SELECT COALESCE(src, 'Direct / unknown') AS source, COUNT(*)::int AS visitors
+       FROM (SELECT visitor, (ARRAY_AGG(referrer_host ORDER BY created_at) FILTER (WHERE referrer_host IS NOT NULL))[1] AS src
+             FROM ${views} GROUP BY visitor) v
+       GROUP BY 1 ORDER BY visitors DESC LIMIT 15`),
     q(`SELECT country, COUNT(DISTINCT visitor)::int AS visitors
        FROM ${views} GROUP BY country ORDER BY visitors DESC LIMIT 20`),
     q(`SELECT COALESCE(network, 'Unknown') AS network, COUNT(DISTINCT visitor)::int AS visitors
