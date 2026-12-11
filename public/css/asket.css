@@ -39,9 +39,6 @@
 .ask-two { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
 .ask-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .ask-photos img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
-.ask-table { width: 100%; border-collapse: collapse; font-size: .9375rem; margin-top: 32px; }
-.ask-table th { text-align: left; font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gray-mid); padding: 10px 16px 10px 0; border-bottom: 2px solid var(--black); }
-.ask-table td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--gray-light); vertical-align: top; } .ask-table td:first-child { font-weight: 500; }
 .ask-line { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .ask-line a { display: block; border-top: 2px solid var(--black); padding-top: 16px; color: inherit; text-decoration: none; height: 100%; }
 .ask-line span { font-size: .8125rem; color: var(--gray-mid); } .ask-line strong { display: block; font-size: 1.25rem; margin: 6px 0 8px; } .ask-line p { color: #444; font-size: .9375rem; }
@@ -52,7 +49,6 @@
   .ask-card { background: rgba(245,245,243,.94); padding: 14px 0; } .ask-card h2 { font-size: 1.375rem; margin-bottom: 6px; } .ask-card > p { font-size: .875rem; margin-bottom: 8px; line-height: 1.45; } .ask-card dl div { padding: 5px 0; font-size: .8125rem; }
   .ask-bar { left: 20px; right: 20px; bottom: 20px; flex-direction: column; align-items: stretch; } .ask-hint, .ask-label { display: none; }
   .ask-sec { padding: 64px 20px; } .ask-specs { grid-template-columns: 1fr 1fr; } .ask-two, .ask-line { grid-template-columns: 1fr; gap: 32px; }
-  .ask-table thead { display: none; } .ask-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--gray-light); } .ask-table td { display: block; border: 0; padding: 2px 0; }
 }
 @supports (height: 100svh) { .ask-stage { height: calc(100svh - 64px); } }
 /* phones on their side and small unfolded screens: text left, boat right */

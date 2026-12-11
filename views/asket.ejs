@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <%- themeCSS %>
-  <link rel="stylesheet" href="/css/asket.css?v=3">
+  <link rel="stylesheet" href="/css/asket.css?v=4">
 </head>
 <body>
   <%- include('partials/nav') %>
@@ -61,18 +61,6 @@
   </div></section>
 
   <section class="ask-sec"><div class="ask-in">
-    <div class="section-label">Printed parts</div><h2 class="big">Almost everything you see came out of a printer</h2>
-    <table class="ask-table"><thead><tr><th>Part</th><th>What it does</th><th>Printed by</th><th>Print time</th></tr></thead><tbody>
-      <tr><td>Hull</td><td>The boat itself</td><td>La Máquina, Barcelona</td><td></td></tr>
-      <tr><td>Lid</td><td>Closes the electronics bay and carries the mast</td><td>Amnova Tech, Cape Town</td><td>26 hours</td></tr>
-      <tr><td>Brim</td><td>Seals the lid to the hull</td><td>Amnova Tech, Cape Town</td><td>18 hours</td></tr>
-      <tr><td>Inner box</td><td>Holds the electronics inside the hull</td><td>Our team, Lüderitz</td><td>23 hours</td></tr>
-      <tr><td>Sonar mount</td><td>Holds the sonar at about 45 degrees</td><td>Our team, Lüderitz</td><td>14 hours</td></tr>
-      <tr><td>Motor mounts</td><td>Hold the two thrusters</td><td>Our team, Lüderitz</td><td>4 hours</td></tr>
-    </tbody></table>
-  </div></section>
-
-  <section class="ask-sec alt"><div class="ask-in">
     <div class="section-label">Where it has been</div>
     <ul class="ask-line">
       <li><a href="/missions/njord-2025"><span>August 2025, Norway</span><strong>Njord 2025</strong><p>ASKET's first autonomous ship challenge, in Trondheim.</p></a></li>
@@ -82,7 +70,7 @@
     <p style="margin-top: 48px"><a class="btn-live" href="/missions/namibia-2026/sonar/">See what its sonar saw<span class="btn-live-arrow" aria-hidden="true">&rarr;</span></a></p>
   </div></section>
 
-  <section class="ask-sec"><div class="ask-in"><div class="section-label">Questions</div><div class="ask-faq">
+  <section class="ask-sec alt"><div class="ask-in"><div class="section-label">Questions</div><div class="ask-faq">
     <% faq.forEach((f, i) => { %><details<%= i === 0 ? ' open' : '' %>><summary><%= f[0] %></summary><p><%= f[1] %></p></details><% }) %>
   </div></div></section>
 
