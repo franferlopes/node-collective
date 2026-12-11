@@ -1,4 +1,5 @@
 const express = require('express');
+const trackedLinks = require('../lib/tracked-links');
 const router = express.Router();
 const { pool } = require('../lib/db');
 const { requireAdmin, requireStats } = require('../lib/basic-auth');
@@ -165,9 +166,17 @@ router.get('/stats', async (req, res) => {
     b.topPaths = Object.entries(counts).sort((x, y) => y[1] - x[1]).slice(0, 3).map((e) => e[0]);
   });
 
+  // Our own links first (even with no visits yet), then any other tag people arrived with.
+  const none = { visitors: 0, views: 0, interested: 0 };
+  const byTag = Object.fromEntries(campaigns.map((c) => [c.campaign, c]));
+  const links = trackedLinks.map((l) => ({ ...none, ...byTag[l.tag], ...l }));
+  const known = new Set(trackedLinks.map((l) => l.tag));
+  campaigns.filter((c) => !known.has(c.campaign))
+    .forEach((c) => links.push({ ...c, tag: c.campaign, where: 'Other', what: c.campaign, url: '' }));
+
   res.render('admin/stats', {
     days, totals: totals[0], prev: prev[0], daily, clicks, pages, referrers, countries,
-    networks, devices, botList, botPages, scanners, loyalty, returningPages, campaigns, newCount, returningCount,
+    networks, devices, botList, botPages, scanners, loyalty, returningPages, links, newCount, returningCount,
   });
 });
 

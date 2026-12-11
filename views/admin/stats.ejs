@@ -108,9 +108,9 @@
     <div class="stats-axis"><span><%= daily.length && daily[0].day %></span><span><%= daily.length && daily[daily.length - 1].day %></span></div>
 
     <h2>Tagged links</h2>
-    <p class="stats-hint">Make a link for each post or email, and see which one brought people in. "Reached out" = opened Support or Contact, or clicked an email address.</p>
+    <p class="stats-hint">Every place we link from, and how many people each one brought. Copy a link from the list, or make one for a new post (it joins the list on its first visit). "Reached out" = opened Support us or clicked an email address.</p>
     <p style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; font-size: 0.875rem">
-      <select id="tag-page" style="padding: 6px; font: inherit"><% ['/', '/missions/namibia-2026', '/missions/namibia-2026/sonar/', '/missions', '/support', '/engineering-club', '/team', '/publications'].forEach(function (p) { %><option value="<%= p %>"><%= p === '/' ? 'Home page' : p %></option><% }) %></select>
+      <select id="tag-page" style="padding: 6px; font: inherit"><% ['/', '/asket', '/missions/namibia-2026', '/missions/namibia-2026/sonar/', '/missions', '/support', '/engineering-club', '/team', '/publications'].forEach(function (p) { %><option value="<%= p %>"><%= p === '/' ? 'Home page' : p %></option><% }) %></select>
       <input id="tag-name" placeholder="name, e.g. linkedin-namibia" style="padding: 6px; font: inherit; flex: 1; min-width: 180px">
       <button type="button" id="tag-copy" style="padding: 6px 12px; font: inherit; cursor: pointer">Copy link</button>
       <small id="tag-out" style="flex-basis: 100%; color: var(--gray-mid)"></small>
@@ -127,16 +127,21 @@
         };
       })();
     </script>
-    <% if (!campaigns.length) { %><p>No visits from tagged links yet.</p><% } else { const cm = maxOf(campaigns, 'visitors'); %>
-    <table>
-      <thead><tr><th>Link</th><th class="num">People</th><th class="num">Page views</th><th class="num">Reached out</th></tr></thead>
+    <% const cm = maxOf(links, 'visitors'); %>
+    <table id="links-table">
+      <thead><tr><th>Where</th><th>Link</th><th class="num">People</th><th class="num">Page views</th><th class="num">Reached out</th><th></th></tr></thead>
       <tbody>
-        <% campaigns.forEach(function (c) { %>
-          <tr><td class="meter" style="--w: <%= pct(c.visitors, cm) %>"><span><%= c.campaign %></span></td><td class="num"><%= fmt(c.visitors) %></td><td class="num"><%= fmt(c.views) %></td><td class="num"><%= fmt(c.interested) %></td></tr>
+        <% links.forEach(function (l, i) { %>
+          <tr><td><%= i && links[i - 1].where === l.where ? '' : l.where %></td><td class="meter" style="--w: <%= l.visitors ? pct(l.visitors, cm) : '0%' %>"><span><%= l.what %></span></td><td class="num"><%= fmt(l.visitors) %></td><td class="num"><%= fmt(l.views) %></td><td class="num"><%= fmt(l.interested) %></td><td class="num"><% if (l.url) { %><button type="button" data-copy="<%= l.url %>" title="<%= l.url %>" style="padding: 3px 10px; font: inherit; cursor: pointer">Copy</button><% } %></td></tr>
         <% }) %>
       </tbody>
     </table>
-    <% } %>
+    <script>
+      document.getElementById('links-table').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-copy]'); if (!b) return;
+        navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }, function () { b.textContent = 'Failed'; });
+      });
+    </script>
 
     <h2>New vs returning</h2>
     <p class="stats-hint">From an anonymous visit count kept in each visitor's browser (no ID). "Unknown" = storage blocked, or visits from before this was added. Safari clears it after about a week away, so returning is a slight undercount.</p>
