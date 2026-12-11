@@ -2,8 +2,14 @@
    No cookies, no personal data; an anonymous visit count lives in localStorage (see footer note). Add data-track="Name" to any element to give it a clear label. */
 (function () {
   if (navigator.doNotTrack === '1' || /^\/admin/.test(location.pathname)) return;
+  // Tagged links: nodeengineering.club/?from=linkedin-namibia (utm_* works too).
+  // Kept for this tab only, so clicks on later pages still count for that link.
+  var q = new URLSearchParams(location.search);
+  var tag = q.get('from') || q.get('utm_campaign') || q.get('utm_source') || '';
+  try { if (tag) sessionStorage.setItem('node_from', tag); else tag = sessionStorage.getItem('node_from') || ''; } catch (e) {}
   function send(o) {
     o.p = location.pathname;
+    if (tag) o.c = tag.slice(0, 60);
     var body = JSON.stringify(o);
     if (navigator.sendBeacon) navigator.sendBeacon('/api/t', body);
     else fetch('/api/t', { method: 'POST', body: body, keepalive: true });
