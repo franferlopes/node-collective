@@ -18,7 +18,7 @@
 
   // how far each layer travels in the exploded view [x, y, z]
   var LAYERS = {
-    mast: [0, 520, 0], lid: [0, 380, 0], radio: [80, 200, 0], brain: [0, 290, 0], brim: [0, 330, 0],
+    mast: [0, 780, 0], lid: [0, 600, 0], radio: [80, 200, 0], brain: [0, 280, 0], brim: [0, 420, 0],
     energy: [-80, 170, 0], box: [0, 130, 0], hull: [0, -150, 0], sonar: [80, -280, 0], prop: [-120, -220, 0]
   };
   // part id -> [layer, category, colour, opacity]
@@ -157,7 +157,7 @@
     });
     // frame the boat to the right of the side panel; pull back as it opens
     var wide = W > 820 || W > H * 1.3;
-    var dist = wide ? Math.max(3700, 5200 / cam.aspect) * (1 + s * .42) : 2200 + 3900 * .5 / cam.aspect + s * 1500, ty = 260 + s * 150;
+    var dist = wide ? Math.max(3700, 5200 / cam.aspect) * (1 + s * .55) : 2200 + 3900 * .5 / cam.aspect + s * 1500, ty = 260 + s * 230;
     if (wide) cam.setViewOffset(W, H, -W * .14, 0, W, H); else cam.setViewOffset(W, H, 0, sel ? H * .14 : -H * .04, W, H);
     cam.position.set(Math.cos(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, -Math.sin(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam);
