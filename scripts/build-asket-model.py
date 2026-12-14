@@ -1,66 +1,67 @@
 # Builds public/asket/parts.{json,bin} from the team's CAD.
-# Sources: Max's Drive folder "3dp-catalogue" (STL), and peripheral-assembly.step + hull_isolated.stp
-# meshed in Rhino 8 (web meshes/rh_export.py: raw float32 positions + uint32 triangles + a json index).
-# Boat frame (Max's assembly, mm): x starboard, y forward, z up. Page frame: x forward, y up, z starboard.
+# Main source: Saad's layered Rhino model of ASKET as used in Namibia (14 Dec 2026), meshed in Rhino 8 by
+# "web meshes/rh_export.py" (float32 positions + uint32 triangles + float32 normals, json index with layer and block path).
+# Electronics are not in that model yet, so Max's printed power box, Ethernet box and component trays from the
+# 3dp-catalogue (11 Dec) fill in, at the positions estimated for the first version of the page.
+# Saad frame (mm): x starboard, y forward, z up. Page frame: x forward, y up, z starboard.
 import numpy as np, json, os
-B=os.path.expanduser('~/Desktop/Desktop/Work/Engineering Club/NODE/Material/Design/ASKET parts from Drive (11 Dec)/3dp-catalogue/')
-RH=os.path.join(os.path.dirname(B.rstrip('/')),'web meshes/')
+D=os.path.expanduser('~/Desktop/Desktop/Work/Engineering Club/NODE/Material/Design/')
+RH=D+'ASKET website model (14 Dec)/web meshes/'
+B=D+'ASKET parts from Drive (11 Dec)/3dp-catalogue/'
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../public/asket/')
+raw=open(RH+'model.bin','rb').read(); items=json.load(open(RH+'model.json'))
+C=np.array([-19.5,523.5,188.0])                      # hull centre in Saad's frame
+def to_page(P): P=P-C; return np.stack([P[:,1],P[:,2],P[:,0]],1)
+def item(o):
+    v=np.frombuffer(raw,'<f4',o['nv'],o['off']).reshape(-1,3).astype(float)
+    t=np.frombuffer(raw,'<u4',o['ni'],o['off']+4*o['nv']).reshape(-1,3)
+    n=np.frombuffer(raw,'<f4',o['nv'],o['off']+4*(o['nv']+o['ni'])).reshape(-1,3).astype(float)
+    return to_page(v),t,np.stack([n[:,1],n[:,2],n[:,0]],1)
+def sel(f):
+    V,T,N=[],[],[];k=0
+    for o in items:
+        if f(o['layer'].split('::')[-1],o['path']):
+            v,t,n=item(o); V.append(v);T.append(t+k);N.append(n);k+=len(v)
+    assert V, 'nothing matched'
+    return np.concatenate(V),np.concatenate(T),np.concatenate(N)
+L=lambda *names: (lambda l,p: l in names and not p)
+parts={
+ 'hull':sel(lambda l,p: p[:1]==['hull']),
+ 'box':sel(lambda l,p: p[:1]==['lower box']),
+ 'lid':sel(L('lid')),'brim':sel(L('Lower brim')),
+ 'fittings':sel(L('water proof stops','switch button','Temperature regulator')),
+ 'plate':sel(L('Inner box')),
+ 'sonar':sel(L('sonar machine')),'sonarMount':sel(L('sonar bracket 2','solar bracket 1')),
+ 'thrusters':sel(lambda l,p: l in('thruster 1','thruster 2')),'mounts':sel(L('thruster holder 1','thruster holder 2')),
+ 'tower':sel(L('Antenna tower bar','Antenna tower bar branch','antenna tower branch split','antenna tower L connections','Antenna tower connector component')),
+ 'antennas':sel(L('Antennas')),
+}
+# Max's prints, placed as in the first version of the page (page frame already)
 def stl(f):
     b=open(B+f,'rb').read();n=int.from_bytes(b[80:84],'little')
     return np.frombuffer(b[84:],dtype=np.dtype([('n','<3f4'),('v','<9f4'),('a','<u2')]),count=n)['v'].reshape(-1,3).astype(float)
-def rhino(tag):
-    b=open(RH+tag+'.bin','rb').read()
-    for o in json.load(open(RH+tag+'.json')):
-        v=np.frombuffer(b,'<f4',o['nv'],o['off']).reshape(-1,3).astype(float); t=np.frombuffer(b,'<u4',o['ni'],o['off']+4*o['nv'])
-        yield o['name'],v[t]
-def merge(P,key):
-    _,inv=np.unique(key,axis=0,return_inverse=True); inv=inv.ravel(); n=inv.max()+1
-    c=np.zeros((n,3)); np.add.at(c,inv,P); c/=np.bincount(inv)[:,None]
-    t=inv.reshape(-1,3); t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])]
-    _,u=np.unique(np.sort(t,1),axis=0,return_index=True); return c,t[np.sort(u)]
-def weld(P,g): return merge(P,np.round(P/g).astype(np.int64))
-def weld_hull(P,g):
-    v,t=weld(P,.05); e=np.sort(np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]),axis=1)
-    u,c=np.unique(e,axis=0,return_counts=True); edge=np.zeros(len(v),bool); edge[u[c==1].ravel()]=True   # keep the hatch edge crisp
-    Q=v[t].reshape(-1,3); ed=edge[t].ravel(); gg=np.where(ed,2.5,g)[:,None]
-    return merge(Q,np.concatenate([np.round(Q/gg).astype(np.int64),ed[:,None]],1))
-asm={}
-for n,P in rhino('asm'): asm.setdefault(n,[]).append(P)
-def pick(*names): return np.concatenate([p for n in names for p in asm[n]])
-K='Körper'
-tubes=[n for n in asm if any(w in n.upper() for w in('BOOM','MAST','STAY','BRACE','JIB'))]
-helix=[n for n in asm if n.startswith(K+'1 (') and n!=K+'1 (36)']
-hull=next(rhino('hull'))[1]-np.array([476.85,1422,1697])
-box=lambda P: np.stack([P[:,0],-268-P[:,2],P[:,1]+124.8],1)          # component-box prints -> boat
-def at(P,x,y,z): c=(P.min(0)+P.max(0))/2; return P-np.array([c[0],c[1],P[:,2].min()])+np.array([x,y,z])  # placed by hand
+def at(P,x,y,z): c=(P.min(0)+P.max(0))/2; return P-np.array([c[0],c[1],P[:,2].min()])+np.array([x,y,z])
+def flat(P):  # triangle soup -> welded, flat-shaded later in the browser
+    _,inv=np.unique(np.round(P/.05).astype(np.int64),axis=0,return_inverse=True); inv=inv.ravel()
+    c=np.zeros((inv.max()+1,3)); np.add.at(c,inv,P); c/=np.bincount(inv)[:,None]; t=inv.reshape(-1,3)
+    return c,t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])],None
+F=lambda P: np.stack([P[:,1],P[:,2]-191,P[:,0]],1)     # Max's assembly frame -> page (first version)
+box=lambda P: np.stack([P[:,0],-268-P[:,2],P[:,1]+124.8],1)
 pb=lambda P: np.stack([P[:,2],P[:,0],P[:,1]],1)
 pw=np.concatenate([stl('power-box/power-box_level-1.stl'),stl('power-box/power-box_level-2.stl'),stl('power-box/terminal-bracket.stl')])
-eth=stl('ethernet-box/Bottom_Boxe_Ethernet.stl'); el=stl('ethernet-box/lid.stl'); mm=stl('motor-mount/motor-mount_T200.stl')
-parts={
- 'lid':(pick('Lid (1)'),2.5),'brim':(pick('BRIM'),2),'box':(pick('Main-Box'),2),
- 'tubes':(pick(*tubes),.3),'joints':(pick(K+'145',K+'158',K+'176',K+'171',K+'161',K+'162',K+'163',K+'167',K+'169'),1.5),
- 'gnss':(pick('GPS-MODULE',*helix),1.2),'cam':(pick(K+'2 (1)',K+'1 (36)',K+'3'),2),
- 'sonarMount':(pick('SONAR-MOUNT_STARBOARD','SONAR-MOUNT_PORT'),1.5),
- 'trays':(np.concatenate([pick('Pixhawk-sled')]+[box(stl('component-box/%s.stl'%n)) for n in('jetson-bracket','12v-stud-base','sonar-fuse-holder','fuse-bridge')]),1.2),
- # no position in the assembly for these three: placed where the tracker says they go
- 'power':(at(pb(pw),0,-640,166),1.5),'ethBox':(np.concatenate([at(eth,0,122,206),at(el,0,122,268)]),1.5),
- 'mounts':(np.concatenate([at(mm,s*268,-700,84) for s in(-1,1)]),2.5),
-}
+eth=stl('ethernet-box/Bottom_Boxe_Ethernet.stl'); el=stl('ethernet-box/lid.stl')
+parts['trays']=flat(F(np.concatenate([box(stl('component-box/%s.stl'%n)) for n in('jetson-bracket','12v-stud-base','sonar-fuse-holder','fuse-bridge')])))
+parts['power']=flat(F(at(pb(pw),0,-640,166)))
+parts['ethBox']=flat(F(np.concatenate([at(eth,0,122,206),at(el,0,122,268)])))
 blob=b'';meta={}
-F=lambda P: np.stack([P[:,1],P[:,2]-191,P[:,0]],1)
-def put(n,v,t):
-    global blob
-    q=np.round(v*20).astype('<i2'); i=t.astype('<u2' if len(v)<65536 else '<u4'); m={'v':len(blob),'nv':len(v)}
-    blob+=q.tobytes(); blob+=b'\0'*(-len(blob)%4); m.update(i=len(blob),ni=int(t.size),w=i.itemsize); blob+=i.tobytes(); blob+=b'\0'*(-len(blob)%4); meta[n]=m
-    print(n,len(t),v.min(0).round(),v.max(0).round())
-put('hull',*weld_hull(F(hull),11))
-for n,(P,g) in parts.items(): put(n,*weld(F(P),g))
-H=F(hull).reshape(-1,3,3); seg=[]
-for X in np.arange(-742,752,18):
-    S=H[(H[:,:,0].min(1)<X)&(H[:,:,0].max(1)>X)]
-    for t in S:
-        p=[A+(C-A)*(X-A[0])/(C[0]-A[0]) for A,C in((t[0],t[1]),(t[1],t[2]),(t[2],t[0])) if (A[0]-X)*(C[0]-X)<0]
-        if len(p)==2 and np.abs(p[0]-p[1]).sum()>.5: seg+=p
-q=np.round(np.array(seg)*20).astype('<i2'); meta['hullLines']={'v':len(blob),'nv':len(q),'ni':0}; blob+=q.tobytes()
-open(OUT+'parts.bin','wb').write(blob); json.dump(meta,open(OUT+'parts.json','w')); print(len(blob)//1024,'KB, contour',len(q))
+def pad():
+    global blob; blob+=b'\0'*(-len(blob)%4)
+for name,(v,t,n) in parts.items():
+    q=np.round(v*20).astype('<i2'); i=t.astype('<u2' if len(v)<65536 else '<u4')
+    m={'v':len(blob),'nv':len(v)}; blob+=q.tobytes(); pad()
+    if n is not None:
+        n=n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9); m['n']=len(blob); blob+=np.round(n*127).astype('i1').tobytes(); pad()
+    m.update(i=len(blob),ni=int(t.size),w=i.itemsize); blob+=i.tobytes(); pad(); meta[name]=m
+    print(f'{name:11} tris {len(t):7}  {v.min(0).round()} {v.max(0).round()}')
+open(OUT+'parts.bin','wb').write(blob); json.dump(meta,open(OUT+'parts.json','w'))
+print('bytes',len(blob))

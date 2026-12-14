@@ -1,12 +1,12 @@
 <%
   // Facts from the ASKET technical document, hardware tracker and assembly manual (Nov 2026). To be confirmed by Max.
   const info = {
-    hull: { n: '01', title: 'Hull and lid', text: 'A trimaran in one piece, printed by La Máquina in Barcelona with a robot arm, in recycled PETG. The sealed lid on top keeps the electronics dry.', specs: [['Size', '1.5 x 0.7 x 0.4 m'], ['Material', 'Recycled PETG'], ['Hull weight', 'About 18 kg'], ['Lid print', '26 hours']] },
-    prop: { n: '02', title: 'Propulsion', text: 'Two electric thrusters under the stern. There is no rudder: the boat turns by running one faster than the other.', specs: [['Thrusters', '2 x Blue Robotics T200'], ['Cruise', '2 knots'], ['Maximum', '4 knots']] },
-    energy: { n: '03', title: 'Power', text: 'Batteries low in the hull for stability. All thruster power passes through one main relay, so the emergency stop cuts it whatever the software is doing.', specs: [['Batteries', 'Lithium polymer, 4S'], ['Safety', 'Independent emergency stop'], ['Supplies', '5 V and 12 V']] },
-    brain: { n: '04', title: 'Computer', text: 'An on-board computer runs our ROS 2 software. A motherboard designed by the team connects it to the thrusters, lights and safety circuit.', specs: [['Computer', 'NVIDIA Jetson AGX Orin'], ['Autopilot', 'Pixhawk 4'], ['Software', 'ROS 2']] },
-    eyes: { n: '05', title: 'Sonar and camera', text: 'The sonar hangs under the bow, tilted to look sideways through the water and build a 3D picture of what is below. A stereo camera looks ahead.', specs: [['Sonar', 'Cerulean Omniscan 3D 450 SS'], ['Camera', 'Luxonis OAK-D-LR']] },
-    comms: { n: '06', title: 'Radio and positioning', text: 'A carbon-fibre mast lifts the antennas. One radio link carries data, a separate remote control drives the boat, and satellite positioning gives place and heading.', specs: [['Data link', '5 GHz, tested to 2.1 km'], ['Remote control', '2.4 GHz ExpressLRS'], ['Positioning', 'Dual-antenna GNSS']] }
+    hull: { n: '01', title: 'Hull and lid', text: 'A trimaran in one piece, printed by La Máquina in Barcelona with a robot arm, in recycled PETG. The main box sits inside it and the sealed lid on top keeps the electronics dry.', parts: [['hull', 'Hull'], ['box', 'Main box'], ['brim', 'Brim'], ['lid', 'Lid'], ['fittings', 'Switch and cable glands']], specs: [['Size', '1.5 x 0.7 x 0.4 m'], ['Material', 'Recycled PETG'], ['Hull weight', 'About 18 kg'], ['Lid print', '26 hours']] },
+    prop: { n: '02', title: 'Propulsion', text: 'Two electric thrusters under the stern. There is no rudder: the boat turns by running one faster than the other.', parts: [['thrusters', 'Thrusters'], ['mounts', 'Thruster mounts']], specs: [['Thrusters', '2 x Blue Robotics T200'], ['Cruise', '2 knots'], ['Maximum', '4 knots']] },
+    energy: { n: '03', title: 'Power', text: 'Batteries low in the hull for stability. All thruster power passes through one main relay, so the emergency stop cuts it whatever the software is doing.', parts: [['power', 'Power box']], specs: [['Batteries', 'Lithium polymer, 4S'], ['Safety', 'Independent emergency stop'], ['Supplies', '5 V and 12 V']] },
+    ctrl: { n: '04', title: 'Control', text: 'The on-board computer runs our ROS 2 software, autopilot included. A flight controller turns its commands into signals for the thrusters, and a motherboard designed by the team connects everything to the thrusters, lights and safety circuit.', parts: [['jetson', 'Computer'], ['board', 'Motherboard'], ['pixhawk', 'Flight controller'], ['trays', 'Component trays']], specs: [['Computer', 'NVIDIA Jetson AGX Orin'], ['Flight controller', 'Pixhawk 4'], ['Software', 'ROS 2'], ['Motherboard', 'Designed by NODE']] },
+    eyes: { n: '05', title: 'Sonar and camera', text: 'The sonar sits under the bow in a printed bracket, looking through the water to build a 3D picture of what is below. A stereo camera to look ahead is ready for the next missions.', parts: [['sonar', 'Sonar'], ['sonarMount', 'Sonar brackets']], specs: [['Sonar', 'Cerulean Omniscan 3D 450 SS'], ['Camera', 'Luxonis OAK-D-LR, next missions']] },
+    comms: { n: '06', title: 'Radio and positioning', text: 'A mast lifts the antennas above the lid. One radio link carries data, a separate remote control drives the boat, and satellite positioning gives place and heading.', parts: [['tower', 'Antenna mast'], ['antennas', 'Antennas'], ['ethBox', 'Network box']], specs: [['Data link', '5 GHz, tested to 2.1 km'], ['Remote control', '2.4 GHz ExpressLRS'], ['Positioning', 'Dual-antenna GNSS']] }
   };
   const faq = [
     ['What is ASKET?', 'ASKET is an autonomous surface vessel: a small electric boat that surveys what is under the water and above it. It is designed and built by NODE, an engineering collective at IAAC in Barcelona.'],
@@ -23,28 +23,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <%- include('partials/seo', { title: 'ASKET 2.0, our autonomous surface vessel | NODE', description: 'ASKET 2.0 is a 3D-printed autonomous surface vessel by NODE, built to see both at the surface and under the water. Take it apart in 3D and see how it works.', path: '/asket', schema: { '@context': 'https://schema.org', '@type': 'FAQPage', about: { '@type': 'Thing', name: 'ASKET 2.0', description: '3D-printed autonomous surface vessel designed and built by NODE at IAAC Barcelona.' }, mainEntity: faq.map(f => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) } }) %>
+  <%- include('partials/seo', { title: 'ASKET 2.0, our autonomous surface vessel | NODE', description: 'ASKET 2.0 is a 3D-printed autonomous surface vessel by NODE, built to see both at the surface and under the water. Explore it in 3D and see how it works.', path: '/asket', schema: { '@context': 'https://schema.org', '@type': 'FAQPage', about: { '@type': 'Thing', name: 'ASKET 2.0', description: '3D-printed autonomous surface vessel designed and built by NODE at IAAC Barcelona.' }, mainEntity: faq.map(f => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) } }) %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <%- themeCSS %>
-  <link rel="stylesheet" href="/css/asket.css?v=4">
+  <link rel="stylesheet" href="/css/asket.css?v=6">
 </head>
 <body>
   <%- include('partials/nav') %>
 
-  <div class="ask-stage-wrap" id="ask-wrap" style="margin-top: 64px">
-    <div class="ask-stage" id="ask-stage">
-      <canvas id="ask-canvas" aria-label="3D model of ASKET. Drag to turn it."></canvas>
-      <div class="ask-load" id="ask-load">Loading ASKET</div>
-      <div class="ask-title"><h1>ASKET 2.0</h1><p>Our autonomous surface vessel. Printed by a robot arm in Barcelona, built to see both at the surface and under the water.</p></div>
-      <div class="ask-card" id="ask-card" aria-live="polite"></div>
-      <div class="ask-hint">Scroll to take it apart. Drag to turn.</div>
-      <div class="ask-bar">
-        <div class="ask-chips" role="group" aria-label="Parts of ASKET"><% Object.keys(info).forEach(k => { %><button type="button" data-k="<%= k %>" data-track="ASKET part: <%= info[k].title %>" aria-pressed="false"><%= info[k].title %></button><% }) %></div>
-        <button type="button" class="ask-explode" id="ask-explode" data-track="ASKET: take apart">Take it apart</button>
+  <div class="ask-stage" id="ask-stage" style="margin-top: 64px">
+    <canvas id="ask-canvas" aria-label="3D model of ASKET. Drag to turn it, click a part to see what it does."></canvas>
+    <div class="ask-load" id="ask-load">Loading ASKET</div>
+    <aside class="ask-side">
+      <h1 class="ask-name">ASKET 2.0</h1>
+      <div class="ask-view" role="group" aria-label="View">
+        <button type="button" data-v="0" aria-pressed="true" data-track="ASKET: assembled view">Assembled view</button><button type="button" data-v="1" aria-pressed="false" data-track="ASKET: exploded view">Exploded view</button>
       </div>
-    </div>
+      <ol class="ask-list" aria-label="Parts of ASKET"><% Object.keys(info).forEach(k => { %><li><button type="button" data-k="<%= k %>" data-track="ASKET part: <%= info[k].title %>" aria-pressed="false"><span><%= info[k].n %></span><%= info[k].title %></button></li><% }) %></ol>
+      <div class="ask-card" id="ask-card" aria-live="polite"></div>
+    </aside>
+    <div class="ask-tip" id="ask-tip" aria-hidden="true"></div>
+    <div class="ask-hint">Drag to turn. Click a part to see what it does.</div>
   </div>
 
   <section class="ask-sec"><div class="ask-in">
@@ -77,6 +78,6 @@
   <%- include('partials/footer') %>
   <script type="application/json" id="ask-info"><%- JSON.stringify(info).replace(/</g, '\\u003c') %></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="/js/asket.js?v=8"></script>
+  <script src="/js/asket.js?v=10"></script>
 </body>
 </html>
