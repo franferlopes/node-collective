@@ -25,7 +25,7 @@
   var PARTS = {
     hull: ['hull', 'hull', 0xa7b0ad, .42], box: ['box', 'hull', 0xb4b7b4], brim: ['brim', 'hull', 0x7a7a7a], lid: ['lid', 'hull', 0x4a4a4a], fittings: ['lid', 'hull', 0x2a2a2a],
     thrusters: ['prop', 'prop', 0x2b2b2b], mounts: ['prop', 'prop', 0x7a7a7a],
-    power: ['energy', 'energy', 0x55564f],
+    power: ['box', 'energy', 0x55564f],
     trays: ['brain', 'ctrl', 0x8f928f], plate: ['brain', 'ctrl', 0x8f928f, 1, 'trays'],
     sonar: ['sonar', 'eyes', 0x1f1f1f], sonarMount: ['sonar', 'eyes', 0x4a4a4a],
     tower: ['mast', 'comms', 0x1f1f1f], antennas: ['mast', 'comms', 0x3a3a3a], ethBox: ['radio', 'comms', 0xb5b8b5]
@@ -44,7 +44,7 @@
     var g = new THREE.BoxGeometry(sx, sy, sz); g.translate(x, y, z); return add(layer, comp, g, mat(c || 0x3a3a3a));
   }
 
-  Promise.all([fetch('/asket/parts.json?v=3').then(function (r) { return r.json(); }), fetch('/asket/parts.bin?v=3').then(function (r) { return r.arrayBuffer(); })]).then(function (res) {
+  Promise.all([fetch('/asket/parts.json?v=4').then(function (r) { return r.json(); }), fetch('/asket/parts.bin?v=4').then(function (r) { return r.arrayBuffer(); })]).then(function (res) {
     var meta = res[0], bin = res[1];
     Object.keys(PARTS).forEach(function (id) {
       var m = meta[id], P = PARTS[id]; if (!m) return;
@@ -62,7 +62,7 @@
 
   function build() {
     // electronics not modelled yet, drawn as simple shapes inside the main box
-    box('brain', 'jetson', 110, 62, 100, -354, -20, -17, 0x2a2a2a); for (var i = 0; i < 7; i++) box('brain', 'jetson', 6, 10, 90, -396 + i * 14, 14, -17, 0x444444);
+    box('brain', 'jetson', 110, 62, 100, -354, 51, -17, 0x2a2a2a); for (var i = 0; i < 7; i++) box('brain', 'jetson', 6, 10, 90, -396 + i * 14, 85, -17, 0x444444);
     box('brain', 'board', 130, 4, 100, -180, 62, 0, 0x2f6b4f); box('brain', 'board', 40, 14, 30, -165, 71, 18, 0x1f1f1f);
     box('brain', 'pixhawk', 84, 16, 44, -107, -40, 0, 0xdadad6);
     makeLabels(); ready = true; kick();

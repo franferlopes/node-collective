@@ -2,7 +2,7 @@
 # Main source: Saad's layered Rhino model of ASKET as used in Namibia (14 Dec 2026), meshed in Rhino 8 by
 # "web meshes/rh_export.py" (float32 positions + uint32 triangles + float32 normals, json index with layer and block path).
 # Electronics are not in that model yet, so Max's printed power box, Ethernet box and component trays from the
-# 3dp-catalogue (11 Dec) fill in, at the positions estimated for the first version of the page.
+# 3dp-catalogue (11 Dec) fill in, at estimated positions (power box inside the main box, per Francisco 14 Dec).
 # Saad frame (mm): x starboard, y forward, z up. Page frame: x forward, y up, z starboard.
 import numpy as np, json, os
 D=os.path.expanduser('~/Desktop/Desktop/Work/Engineering Club/NODE/Material/Design/')
@@ -31,7 +31,7 @@ parts={
  'lid':sel(L('lid')),'brim':sel(L('Lower brim')),
  'fittings':sel(L('water proof stops','switch button','Temperature regulator')),
  'plate':sel(L('Inner box')),
- 'sonar':sel(L('sonar machine')),'sonarMount':sel(L('sonar bracket 2','solar bracket 1')),
+ 'sonar':sel(L('sonar machine')),'sonarMount':sel(L('solar bracket 1')),            # one sonar in Namibia, starboard: its bracket only
  'thrusters':sel(lambda l,p: l in('thruster 1','thruster 2')),'mounts':sel(L('thruster holder 1','thruster holder 2')),
  'tower':sel(L('Antenna tower bar','Antenna tower bar branch','antenna tower branch split','antenna tower L connections','Antenna tower connector component')),
  'antennas':sel(L('Antennas')),
@@ -51,7 +51,8 @@ pb=lambda P: np.stack([P[:,2],P[:,0],P[:,1]],1)
 pw=np.concatenate([stl('power-box/power-box_level-1.stl'),stl('power-box/power-box_level-2.stl'),stl('power-box/terminal-bracket.stl')])
 eth=stl('ethernet-box/Bottom_Boxe_Ethernet.stl'); el=stl('ethernet-box/lid.stl')
 parts['trays']=flat(F(np.concatenate([box(stl('component-box/%s.stl'%n)) for n in('jetson-bracket','12v-stud-base','sonar-fuse-holder','fuse-bridge')])))
-parts['power']=flat(F(at(pb(pw),0,-640,166)))
+P=F(pb(pw)); P=np.stack([P[:,2],P[:,1],-P[:,0]],1)          # turned a quarter so it fits the main box
+c=(P.min(0)+P.max(0))/2; parts['power']=flat(P-np.array([c[0],P[:,1].min(),c[2]])+np.array([-400,-60,0]))  # inside the main box, on its floor (Francisco, 14 Dec)
 parts['ethBox']=flat(F(np.concatenate([at(eth,0,122,206),at(el,0,122,268)])))
 blob=b'';meta={}
 def pad():
