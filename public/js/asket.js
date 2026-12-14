@@ -28,7 +28,7 @@
     power: ['radio', 'energy', 0x55564f],
     trays: ['brain', 'ctrl', 0x8f928f], plate: ['brain', 'ctrl', 0x8f928f, 1, 'trays'],
     sonar: ['sonar', 'eyes', 0x1f1f1f], sonarMount: ['sonar', 'eyes', 0x4a4a4a],
-    tower: ['mast', 'comms', 0x1f1f1f], antennas: ['mast', 'comms', 0x3a3a3a], ethBox: ['radio', 'comms', 0xb5b8b5]
+    tower: ['mast', 'comms', 0x1f1f1f], antennas: ['mast', 'comms', 0x3a3a3a], ethBox: ['radio', 'energy', 0xb5b8b5]
   };
   var NAME = {}, CAT = {};
   Object.keys(INFO).forEach(function (k) { INFO[k].parts.forEach(function (p) { NAME[p[0]] = p[1]; CAT[p[0]] = k; }); });

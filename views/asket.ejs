@@ -3,10 +3,10 @@
   const info = {
     hull: { n: '01', title: 'Hull and lid', text: 'A trimaran in one piece, printed by La Máquina in Barcelona with a robot arm, in recycled PETG. The main box sits inside it and the sealed lid on top keeps the electronics dry.', parts: [['hull', 'Hull'], ['box', 'Main box'], ['brim', 'Brim'], ['lid', 'Lid'], ['fittings', 'Switch and cable glands']], specs: [['Size', '1.5 x 0.7 x 0.4 m'], ['Material', 'Recycled PETG'], ['Hull weight', 'About 18 kg'], ['Lid print', '26 hours']] },
     prop: { n: '02', title: 'Propulsion', text: 'Two electric thrusters under the stern. There is no rudder: the boat turns by running one faster than the other.', parts: [['thrusters', 'Thrusters'], ['mounts', 'Thruster mounts']], specs: [['Thrusters', '2 x Blue Robotics T200'], ['Cruise', '2 knots'], ['Maximum', '4 knots']] },
-    energy: { n: '03', title: 'Power', text: 'The power box sits in its own sealed box at the front. All thruster power passes through one main relay, so the emergency stop cuts it whatever the software is doing.', parts: [['power', 'Power box']], specs: [['Batteries', 'Lithium polymer, 4S'], ['Safety', 'Independent emergency stop'], ['Supplies', '5 V and 12 V']] },
+    energy: { n: '03', title: 'Power', text: 'The batteries and power distribution sit in their own sealed box at the front. All thruster power passes through one main relay, so the emergency stop cuts it whatever the software is doing.', parts: [['ethBox', 'Power box'], ['power', 'Power distribution']], specs: [['Batteries', 'Lithium polymer, 4S'], ['Safety', 'Independent emergency stop'], ['Supplies', '5 V and 12 V']] },
     ctrl: { n: '04', title: 'Control', text: 'The on-board computer runs our ROS 2 software, autopilot included. A flight controller turns its commands into signals for the thrusters, and a motherboard designed by the team connects everything to the thrusters, lights and safety circuit.', parts: [['jetson', 'Computer'], ['board', 'Motherboard'], ['pixhawk', 'Flight controller'], ['trays', 'Component trays']], specs: [['Computer', 'NVIDIA Jetson AGX Orin'], ['Flight controller', 'Pixhawk 4'], ['Software', 'ROS 2'], ['Motherboard', 'Designed by NODE']] },
     eyes: { n: '05', title: 'Sonar and camera', text: 'The sonar sits under the bow on the starboard side, in a printed bracket, looking through the water to build a 3D picture of what is below. A stereo camera to look ahead is ready for the next missions.', parts: [['sonar', 'Sonar'], ['sonarMount', 'Sonar bracket']], specs: [['Sonar', 'Cerulean Omniscan 3D 450 SS'], ['Camera', 'Luxonis OAK-D-LR, next missions']] },
-    comms: { n: '06', title: 'Radio and positioning', text: 'A mast lifts the antennas above the lid. One radio link carries data, a separate remote control drives the boat, and satellite positioning gives place and heading.', parts: [['tower', 'Antenna mast'], ['antennas', 'Antennas'], ['ethBox', 'Network box']], specs: [['Data link', '5 GHz, tested to 2.1 km'], ['Remote control', '2.4 GHz ExpressLRS'], ['Positioning', 'Dual-antenna GNSS']] }
+    comms: { n: '06', title: 'Radio and positioning', text: 'A mast lifts the antennas above the lid. One radio link carries data, a separate remote control drives the boat, and satellite positioning gives place and heading.', parts: [['tower', 'Antenna mast'], ['antennas', 'Antennas']], specs: [['Data link', '5 GHz, tested to 2.1 km'], ['Remote control', '2.4 GHz ExpressLRS'], ['Positioning', 'Dual-antenna GNSS']] }
   };
   const faq = [
     ['What is ASKET?', 'ASKET is an autonomous surface vessel: a small electric boat that surveys what is under the water and above it. It is designed and built by NODE, an engineering collective at IAAC in Barcelona.'],
@@ -78,6 +78,6 @@
   <%- include('partials/footer') %>
   <script type="application/json" id="ask-info"><%- JSON.stringify(info).replace(/</g, '\\u003c') %></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="/js/asket.js?v=13"></script>
+  <script src="/js/asket.js?v=14"></script>
 </body>
 </html>
