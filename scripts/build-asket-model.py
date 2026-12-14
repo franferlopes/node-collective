@@ -2,7 +2,7 @@
 # Main source: Saad's layered Rhino model of ASKET as used in Namibia (14 Dec 2026), meshed in Rhino 8 by
 # "web meshes/rh_export.py" (float32 positions + uint32 triangles + float32 normals, json index with layer and block path).
 # Electronics are not in that model yet, so Max's printed power box, Ethernet box and component trays from the
-# 3dp-catalogue (11 Dec) fill in, at estimated positions (power box inside the main box, per Francisco 14 Dec).
+# 3dp-catalogue (11 Dec) fill in, at estimated positions (power box inside the square box at the front, per Francisco 14 Dec).
 # Saad frame (mm): x starboard, y forward, z up. Page frame: x forward, y up, z starboard.
 import numpy as np, json, os
 D=os.path.expanduser('~/Desktop/Desktop/Work/Engineering Club/NODE/Material/Design/')
@@ -51,9 +51,10 @@ pb=lambda P: np.stack([P[:,2],P[:,0],P[:,1]],1)
 pw=np.concatenate([stl('power-box/power-box_level-1.stl'),stl('power-box/power-box_level-2.stl'),stl('power-box/terminal-bracket.stl')])
 eth=stl('ethernet-box/Bottom_Boxe_Ethernet.stl'); el=stl('ethernet-box/lid.stl')
 parts['trays']=flat(F(np.concatenate([box(stl('component-box/%s.stl'%n)) for n in('jetson-bracket','12v-stud-base','sonar-fuse-holder','fuse-bridge')])))
-P=F(pb(pw)); P=np.stack([P[:,2],P[:,1],-P[:,0]],1)          # turned a quarter so it fits the main box
-c=(P.min(0)+P.max(0))/2; parts['power']=flat(P-np.array([c[0],P[:,1].min(),c[2]])+np.array([-400,-60,0]))  # inside the main box, on its floor (Francisco, 14 Dec)
 parts['ethBox']=flat(F(np.concatenate([at(eth,0,122,206),at(el,0,122,268)])))
+P=F(pb(pw)); E=parts['ethBox'][0]; lo,hi=E.min(0),E.max(0)       # inside the square box at the front (Francisco, 14 Dec)
+k=min(1,.92*(hi[0]-lo[0])/np.ptp(P[:,0]),.92*(hi[2]-lo[2])/np.ptp(P[:,2]),.92*(hi[1]-lo[1])/np.ptp(P[:,1]))   # stand-in, shrunk to fit
+c=(P.min(0)+P.max(0))/2; P=(P-c)*k; parts['power']=flat(P+np.array([(lo[0]+hi[0])/2,lo[1]+2-P[:,1].min(),(lo[2]+hi[2])/2]))
 blob=b'';meta={}
 def pad():
     global blob; blob+=b'\0'*(-len(blob)%4)
