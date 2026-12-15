@@ -56,6 +56,23 @@
     .stats-chart .b { background: #b9b9b4; }
     .stats-chart .col:hover .p { background: #555; }
     .stats-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--gray-mid); margin-top: 6px; }
+    .stats-chart .col { position: relative; outline: none; }
+    .stats-chart .col:hover, .stats-chart .col:focus { background: rgba(0,0,0,.04); }
+    .stats-chart .tip { display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 5;
+      background: var(--black); color: #fff; padding: 10px 12px; font-size: 0.75rem; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+    .stats-chart .tip strong { display: block; font-weight: 500; margin-bottom: 4px; }
+    .stats-chart .tip span { display: block; }
+    .stats-chart .tip .sub { color: #b9b9b4; padding-left: 15px; margin-bottom: 2px; }
+    .stats-chart .tip i { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border: 1px solid #fff; }
+    .stats-chart .col:hover .tip, .stats-chart .col:focus .tip { display: block; }
+    .stats-chart .col:nth-child(-n+3) .tip { left: 0; transform: none; }
+    .stats-chart .col:nth-last-child(-n+3) .tip { left: auto; right: 0; transform: none; }
+    .stats-route { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .stats-route .pg { padding: 1px 7px; border: 1px solid var(--gray-light); font-size: 0.8125rem; }
+    .stats-route .ck { font-size: 0.75rem; color: var(--gray-mid); }
+    .stats-route .ar { color: var(--gray-mid); font-size: 0.75rem; }
+    .stats-journey { border-top: 1px solid var(--gray-light); padding: 10px 0; }
+    .stats-journey small { display: block; font-size: 0.75rem; color: var(--gray-mid); margin-bottom: 6px; }
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
     .stats th { font-weight: 500; font-size: 0.75rem; color: var(--gray-mid); text-transform: uppercase; letter-spacing: 0.04em; }
     .stats td, .stats th { vertical-align: top; }
@@ -95,17 +112,62 @@
     </div>
 
     <h2>Traffic per day</h2>
-    <p class="stats-hint">Hover a day for exact numbers.</p>
+    <p class="stats-hint">Hover a day (or tap it on a phone) to see how many people and bots came.</p>
     <div class="stats-legend"><span><i style="background: var(--black)"></i>People (page views)</span><span><i style="background: #b9b9b4"></i>Bots (requests)</span></div>
     <div class="stats-chart">
       <% daily.forEach(function (d) { %>
-        <div class="col" title="<%= d.day %>: <%= d.views %> page views by <%= d.visitors %> people, <%= d.bots %> bot requests">
+        <div class="col" tabindex="0" aria-label="<%= d.day %>: <%= d.visitors %> people, <%= d.views %> page views, <%= d.bot_names %> bots, <%= d.bots %> bot requests">
           <div class="p" style="height: <%= d.views / maxDay * 100 %>%"></div>
           <div class="b" style="height: <%= d.bots / maxDay * 100 %>%"></div>
+          <div class="tip" aria-hidden="true">
+            <strong><%= d.day %></strong>
+            <span><i style="background: var(--black)"></i><b><%= fmt(d.visitors) %></b> <%= d.visitors === 1 ? 'person' : 'people' %></span>
+            <span class="sub"><%= fmt(d.views) %> page <%= d.views === 1 ? 'view' : 'views' %></span>
+            <span><i style="background: #b9b9b4"></i><b><%= fmt(d.bot_names) %></b> <%= d.bot_names === 1 ? 'bot' : 'bots' %></span>
+            <span class="sub"><%= fmt(d.bots) %> <%= d.bots === 1 ? 'request' : 'requests' %><%= d.blocked ? ', ' + fmt(d.blocked) + ' blocked' : '' %></span>
+          </div>
         </div>
       <% }) %>
     </div>
     <div class="stats-axis"><span><%= daily.length && daily[0].day %></span><span><%= daily.length && daily[daily.length - 1].day %></span></div>
+
+    <h2>Routes</h2>
+    <p class="stats-hint">How people move through the site. One visit = one person's pages and clicks with no break over 30 minutes. "Clicks" = average clicks per visit on that route.<%= trailCapped ? ' Only the first 50,000 events of this period are counted.' : '' %></p>
+    <% if (!routes.length) { %><p>No visits yet.</p><% } else { const rm = routes[0].visits; %>
+    <table>
+      <thead><tr><th>Most common routes</th><th class="num">Visits</th><th class="num">Clicks</th></tr></thead>
+      <tbody>
+        <% routes.forEach(function (r) { %>
+          <tr><td class="meter" style="--w: <%= pct(r.visits, rm) %>"><span class="stats-route"><% r.pages.slice(0, 8).forEach(function (pg, i) { %><% if (i) { %><span class="ar">→</span><% } %><span class="pg"><%= pg %></span><% }) %><% if (r.pages.length > 8) { %><span class="ck">… <%= r.pages.length - 8 %> more pages</span><% } %></span></td><td class="num"><%= fmt(r.visits) %></td><td class="num"><%= r.clicks %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <div class="stats-grid">
+      <div>
+        <h2>After each page</h2>
+        <p class="stats-hint">Where people went next, from the pages they saw most.</p>
+        <table>
+          <thead><tr><th>From</th><th>Went to</th></tr></thead>
+          <tbody>
+            <% nextSteps.forEach(function (n) { %>
+              <tr><td><%= n.page %><small><%= fmt(n.total) %> times</small></td><td><% n.to.forEach(function (t) { %><div><%= t.page %> <span style="color: var(--gray-mid)"><%= pct(t.n, n.total) %></span></div><% }) %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h2>Recent visits, step by step</h2>
+        <p class="stats-hint">The last 25 visits with more than one step, every page and click in order.</p>
+        <% journeys.forEach(function (j) { %>
+          <div class="stats-journey">
+            <small><%= ago(j.last) %> · <%= where(j.country) %> · <%= j.device || '' %><%= j.source ? ' · from ' + j.source : '' %><%= j.campaign ? ' · link: ' + j.campaign : '' %></small>
+            <div class="stats-route"><% j.steps.slice(0, 40).forEach(function (st, i) { %><% if (i) { %><span class="ar">→</span><% } %><% if (st.kind === 'page') { %><span class="pg"><%= st.text %><%= st.times ? ' ×' + st.times : '' %></span><% } else { %><span class="ck">clicked “<%= st.text %>”</span><% } %><% }) %><% if (j.steps.length > 40) { %><span class="ck">… <%= j.steps.length - 40 %> more steps</span><% } %></div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
 
     <h2>Tagged links</h2>
     <p class="stats-hint">Every place we link from, and how many people each one brought. Copy a link from the list, or make one for a new post (it joins the list on its first visit). "Reached out" = opened Support us or clicked an email address.</p>

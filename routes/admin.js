@@ -75,6 +75,62 @@ router.post('/posts/:id/delete', async (req, res) => {
   res.redirect('/admin/posts');
 });
 
+// Routes: one journey = one visitor's events with no gap over 30 minutes.
+// (The visitor code resets daily, so a journey never spans two days.)
+const GAP_MS = 30 * 60 * 1000;
+function buildRoutes(rows) {
+  const journeys = [];
+  let cur = null;
+  rows.forEach((r) => {
+    const t = new Date(r.created_at).getTime();
+    if (!cur || cur.visitor !== r.visitor || t - cur.last > GAP_MS) {
+      cur = { visitor: r.visitor, start: r.created_at, last: t, steps: [], pages: [], clicks: 0,
+        source: null, country: r.country, device: r.device, campaign: r.campaign };
+      journeys.push(cur);
+    }
+    cur.last = t;
+    if (!cur.source && r.referrer_host) cur.source = r.referrer_host;
+    if (r.type === 'view') {
+      if (cur.pages[cur.pages.length - 1] !== r.path) cur.pages.push(r.path);
+      const prev = cur.steps[cur.steps.length - 1];
+      if (prev && prev.kind === 'page' && prev.text === r.path) prev.times = (prev.times || 1) + 1; // reloads
+      else cur.steps.push({ kind: 'page', text: r.path });
+    } else {
+      cur.clicks += 1;
+      cur.steps.push({ kind: 'click', text: r.label || '(no label)', page: r.path });
+    }
+  });
+  // Clicks inside an embedded frame come with no page view: give them the page they were on.
+  journeys.forEach((j) => { if (!j.pages.length && j.steps.length) j.pages.push(j.steps[0].page); });
+
+  const count = (keyOf) => {
+    const m = new Map();
+    journeys.forEach((j) => { const k = keyOf(j); if (k) m.set(k, (m.get(k) || 0) + 1); });
+    return m;
+  };
+  const routeCounts = count((j) => j.pages.join(' → '));
+  const clicksBy = new Map();
+  journeys.forEach((j) => { const k = j.pages.join(' → '); clicksBy.set(k, (clicksBy.get(k) || 0) + j.clicks); });
+  const routes = [...routeCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20)
+    .map(([route, n]) => ({ pages: route.split(' → '), visits: n, clicks: Math.round((clicksBy.get(route) || 0) / n * 10) / 10 }));
+
+  // Where people go after each page (including leaving the site)
+  const next = new Map();
+  journeys.forEach((j) => j.pages.forEach((p, i) => {
+    const to = j.pages[i + 1] || 'Left the site';
+    if (!next.has(p)) next.set(p, new Map());
+    next.get(p).set(to, (next.get(p).get(to) || 0) + 1);
+  }));
+  const nextSteps = [...next.entries()].map(([page, m]) => {
+    const total = [...m.values()].reduce((a, b) => a + b, 0);
+    return { page, total, to: [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([p, n]) => ({ page: p, n })) };
+  }).sort((a, b) => b.total - a.total).slice(0, 12);
+
+  const recent = journeys.filter((j) => j.steps.length > 1)
+    .sort((a, b) => b.last - a.last).slice(0, 25);
+  return { routes, journeys: recent, nextSteps };
+}
+
 // First-party analytics dashboard (data from lib/analytics.js)
 router.get('/stats', async (req, res) => {
   if (!pool) return res.status(503).send('Database not configured');
@@ -88,7 +144,7 @@ router.get('/stats', async (req, res) => {
   const bots = `bot_hits WHERE category <> 'scanner' AND created_at > ${since}`;
 
   const [totals, prev, daily, clicks, pages, referrers, countries, networks, devices,
-    botList, botPages, scanners, loyalty, returningPages, campaigns] = await Promise.all([
+    botList, botPages, scanners, loyalty, returningPages, campaigns, trail] = await Promise.all([
     q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
               COUNT(*) FILTER (WHERE type = 'click')::int AS clicks,
@@ -105,7 +161,9 @@ router.get('/stats', async (req, res) => {
     q(`SELECT to_char(d, 'DD Mon') AS day,
               (SELECT COUNT(*)::int FROM site_events e WHERE e.type = 'view' AND e.created_at::date = d::date) AS views,
               (SELECT COUNT(DISTINCT visitor)::int FROM site_events e WHERE e.type = 'view' AND e.created_at::date = d::date) AS visitors,
-              (SELECT COUNT(*)::int FROM bot_hits b WHERE b.category <> 'scanner' AND b.created_at::date = d::date) AS bots
+              (SELECT COUNT(*)::int FROM bot_hits b WHERE b.category <> 'scanner' AND b.created_at::date = d::date) AS bots,
+              (SELECT COUNT(DISTINCT bot)::int FROM bot_hits b WHERE b.category <> 'scanner' AND b.created_at::date = d::date) AS bot_names,
+              (SELECT COUNT(*)::int FROM bot_hits b WHERE b.blocked AND b.created_at::date = d::date) AS blocked
        FROM generate_series((NOW() - INTERVAL '${days - 1} days')::date, NOW()::date, '1 day') d
        ORDER BY d`),
     q(`SELECT label, href, path, COUNT(*)::int AS clicks, COUNT(DISTINCT visitor)::int AS visitors
@@ -153,7 +211,12 @@ router.get('/stats', async (req, res) => {
               COUNT(DISTINCT visitor) FILTER (WHERE path IN ('/contact', '/support') OR href LIKE 'mailto:%')::int AS interested
        FROM site_events WHERE campaign IS NOT NULL AND created_at > ${since}
        GROUP BY campaign ORDER BY visitors DESC LIMIT 25`),
+    // Every event in order, to rebuild each visit's route (capped so a busy month stays fast)
+    q(`SELECT visitor, created_at, type, path, label, referrer_host, country, device, campaign
+       FROM site_events WHERE created_at > ${since}
+       ORDER BY visitor, created_at LIMIT 50000`),
   ]);
+  const { routes, journeys, nextSteps } = buildRoutes(trail);
   const order = ['First visit', '2 to 3 visits', '4 to 9 visits', '10+ visits', 'Unknown'];
   loyalty.sort((a, b) => order.indexOf(a.bucket) - order.indexOf(b.bucket));
   const newCount = (loyalty.find((l) => l.bucket === 'First visit') || {}).visitors || 0;
@@ -177,6 +240,7 @@ router.get('/stats', async (req, res) => {
   res.render('admin/stats', {
     days, totals: totals[0], prev: prev[0], daily, clicks, pages, referrers, countries,
     networks, devices, botList, botPages, scanners, loyalty, returningPages, links, newCount, returningCount,
+    routes, journeys, nextSteps, trailCapped: trail.length >= 50000,
   });
 });
 
