@@ -70,26 +70,34 @@
 
   // ---- state ----
   var ready = false, ex = 0, exTo = 0, sel = null, comp = null, hover = null, yaw = -.75, pitch = .32, yawTo = yaw, pitchTo = pitch, spin = !still, W = 0, H = 0, down = null, moved = 0;
-  var views = [].slice.call(document.querySelectorAll('.ask-view button')), list = [].slice.call(document.querySelectorAll('.ask-list button'));
+  var orb = document.getElementById('ask-orb'), orbT = orb.querySelector('.ask-orb-t'), hoverCat = null, offX = 0, list = [].slice.call(document.querySelectorAll('.ask-list button'));
   var card = document.getElementById('ask-card'), tip = document.getElementById('ask-tip'), labels = {}, catLabels = {};
   // where the category labels point when nothing is selected: [component]
-  var CAT_AT = { hull: 'hull', prop: 'thrusters', energy: 'power', ctrl: 'board', eyes: 'sonar', comms: 'antennas' };
+  var CAT_AT = { hull: 'hull', prop: 'thrusters', energy: 'power', ctrl: 'board', eyes: 'sonar', comms: 'tower' };
+  // nudge a hotspot off a part's centre so it sits on its surface (mm, model axes)
+  var HOT_OFF = { hull: [-380, 60, 300] };
   function label(text, fn) {
     var b = document.createElement('button'); b.className = 'ask-label'; b.type = 'button'; b.textContent = text; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true');
     b.onclick = fn; stage.appendChild(b); return b;
   }
   function makeLabels() {
     Object.keys(NAME).forEach(function (c) { if (centres[c]) labels[c] = label(NAME[c], function () { pickPart(c); }); });
-    Object.keys(CAT_AT).forEach(function (k) { catLabels[k] = label(INFO[k].title, function () { pick(k); }); });
+    Object.keys(CAT_AT).forEach(function (k) { var b = catLabels[k] = label(INFO[k].title, function () { pick(k); }); b.dataset.title = INFO[k].title; b.dataset.n = INFO[k].n || ''; b.onmouseenter = function () { hoverCat = k; kick(); }; b.onmouseleave = function () { hoverCat = null; kick(); }; });
   }
-  function setView(v) { exTo = v; views.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === v)); }); spin = false; kick(); }
-  views.forEach(function (b) { b.onclick = function () { setView(+b.dataset.v); }; });
+  function setView(v) {
+    exTo = v; orb.classList.remove('nudge'); orb.setAttribute('aria-pressed', String(!!v));
+    orbT.textContent = v ? 'Put together' : 'Take apart'; orb.setAttribute('aria-label', v ? 'Put ASKET back together' : 'Take ASKET apart');
+    orb.dataset.track = v ? 'ASKET: assembled view' : 'ASKET: exploded view'; // the tracker reads this before the click acts
+    spin = false; kick();
+  }
+  orb.classList.add('nudge'); orb.onclick = function () { setView(exTo ? 0 : 1); };
   function pick(k, c) {
     sel = (sel === k && !c) ? null : k; comp = sel ? (c || null) : null;
     list.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === sel)); });
     stage.classList.toggle('has-card', !!sel);
     if (sel) {
       var d = INFO[sel]; card.innerHTML = '';
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'ask-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '×'; x.onclick = function () { pick(sel); }; card.appendChild(x);
       var h = document.createElement('h2'); h.textContent = d.title; card.appendChild(h);
       var p = document.createElement('p'); p.textContent = d.text; card.appendChild(p);
       var ps = document.createElement('div'); ps.className = 'ask-parts';
@@ -109,7 +117,7 @@
     list.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === sel)); }); stage.classList.toggle('has-card', !!sel);
     [].forEach.call(card.querySelectorAll('.ask-parts button'), function (b, i) { var q = INFO[sel].parts.filter(function (p) { return centres[p[0]]; })[i]; b.setAttribute('aria-pressed', String(q && q[0] === comp)); }); kick();
   }
-  list.forEach(function (b) { b.onclick = function () { pick(b.dataset.k); }; });
+  list.forEach(function (b) { b.onclick = function () { pick(b.dataset.k); }; b.onmouseenter = function () { hoverCat = b.dataset.k; kick(); }; b.onmouseleave = function () { hoverCat = null; kick(); }; });
 
   // ---- pointer: drag to turn, hover to see a part, click to open it ----
   var ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -153,23 +161,27 @@
       var o = m.material.opacity;
       if (Math.abs(t - o) > .004) { m.material.opacity = o + (t - o) * k; busy = true; } else m.material.opacity = t;
       if (u.comp !== 'hull') m.material.depthWrite = m.material.opacity > .6;
-      m.material.emissive.copy(hover && u.comp === hover ? glow : none);
+      m.material.emissive.copy((hover && u.comp === hover) || (!hover && hoverCat && u.fn === hoverCat) ? glow : none);
     });
     // frame the boat to the right of the side panel; pull back as it opens
     var wide = W > 820 || W > H * 1.3;
     var dist = wide ? Math.max(3700, 5200 / cam.aspect) * (1 + s * .55) : 2200 + 3900 * .5 / cam.aspect + s * 1500, ty = 260 + s * 230;
-    if (wide) cam.setViewOffset(W, H, -W * .14, 0, W, H); else cam.setViewOffset(W, H, 0, sel ? H * .14 : -H * .04, W, H);
+    var ox = sel ? W * .09 : -W * .02; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
+    if (wide) cam.setViewOffset(W, H, offX, 0, W, H); else cam.setViewOffset(W, H, 0, sel ? H * .14 : -H * .04, W, H);
     cam.position.set(Math.cos(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, -Math.sin(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam);
     // labels: the parts of the open category, or every category in the exploded view
     var pos = [];
-    function place(b, c, on, dim) {
-      var L = centres[c]; if (!L) return; L.getCenter(v3); var grp = groups[(meshes.find(function (m) { return m.userData.comp === c; }) || {}).userData.layer];
+    function place(b, c, on, dim, off) {
+      var L = centres[c]; if (!L) return; L.getCenter(v3); if (off) { v3.x += off[0]; v3.y += off[1]; v3.z += off[2] * (Math.sin(yaw) > 0 ? -1 : 1); } /* sit on the side facing the camera */ var grp = groups[(meshes.find(function (m) { return m.userData.comp === c; }) || {}).userData.layer];
       if (grp) v3.add(grp.position); v3.project(cam);
       b.classList.toggle('on', ready && on); b.classList.toggle('dim', !!dim); if (on) pos.push({ b: b, x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H });
     }
     Object.keys(labels).forEach(function (c) { place(labels[c], c, !!sel && CAT[c] === sel, comp && comp !== c); });
-    Object.keys(catLabels).forEach(function (n) { place(catLabels[n], CAT_AT[n], !sel && s > .8); });
+    Object.keys(catLabels).forEach(function (n) {
+      var b = catLabels[n], hot = s < .2; b.classList.toggle('hot', hot); var tx = hot ? b.dataset.n : b.dataset.title; if (b.textContent !== tx) b.textContent = tx;
+      place(b, CAT_AT[n], !sel && (s > .8 || hot), false, hot && HOT_OFF[n]);
+    });
     pos.sort(function (a, b) { return a.y - b.y; }).forEach(function (p, i, a) { if (i) p.y = Math.max(p.y, a[i - 1].y + 24); p.b.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) translateY(-50%)'; });
     if (busy && vis) raf = requestAnimationFrame(frame);
   }
