@@ -70,7 +70,7 @@
 
   // ---- state ----
   var ready = false, ex = 0, exTo = 0, sel = null, comp = null, hover = null, yaw = -.75, pitch = .32, yawTo = yaw, pitchTo = pitch, spin = !still, W = 0, H = 0, down = null, moved = 0;
-  var orb = document.getElementById('ask-orb'), orbT = orb.querySelector('.ask-orb-t'), hoverCat = null, offX = 0, list = [].slice.call(document.querySelectorAll('.ask-list button'));
+  var orb = document.getElementById('ask-orb'), orbT = orb.querySelector('.ask-orb-t'), hoverCat = null, offX = 0, selK = 0, list = [].slice.call(document.querySelectorAll('.ask-list button'));
   var card = document.getElementById('ask-card'), tip = document.getElementById('ask-tip'), labels = {}, catLabels = {};
   // where the category labels point when nothing is selected: [component]
   var CAT_AT = { hull: 'hull', prop: 'thrusters', energy: 'power', ctrl: 'board', eyes: 'sonar', comms: 'tower' };
@@ -165,8 +165,8 @@
     });
     // frame the boat to the right of the side panel; pull back as it opens
     var wide = W > 820 || W > H * 1.3;
-    var dist = wide ? Math.max(3700, 5200 / cam.aspect) * (1 + s * .55) : 2200 + 3900 * .5 / cam.aspect + s * 1500, ty = 260 + s * 230;
-    var ox = sel ? W * .09 : -W * .02; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
+    var dist = wide ? Math.max(3700, 5200 / cam.aspect) * (1 + s * .55) : (2200 + 3900 * .5 / cam.aspect + s * 1500) * (1 + selK * .65), ty = 260 + s * 230;
+    var ox = sel ? W * (H < 520 ? .13 : .09) : -W * .02; selK += ((sel ? 1 : 0) - selK) * k; if (Math.abs((sel ? 1 : 0) - selK) > .002) busy = true; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
     if (wide) cam.setViewOffset(W, H, offX, 0, W, H); else cam.setViewOffset(W, H, 0, sel ? H * .14 : -H * .04, W, H);
     cam.position.set(Math.cos(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, -Math.sin(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam);

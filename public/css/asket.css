@@ -64,7 +64,7 @@
 .ask-hint i { width: 8px; height: 8px; border-radius: 50%; background: var(--black); animation: ask-ping 2.4s ease-out infinite; }
 .ask-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gray-mid); font-size: .875rem; pointer-events: none; }
 .ask-sec { padding: 96px 48px; background: var(--white); } .ask-sec.alt { background: var(--near-white); }
-.ask-in { max-width: 1200px; }
+.ask-in { max-width: none; }
 .ask-in h2.big { font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; max-width: 760px; margin-bottom: 20px; }
 .ask-specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 24px; }
 .ask-specs div { border-top: 2px solid var(--black); padding-top: 14px; }
@@ -97,7 +97,7 @@
   .ask-stage { min-height: 0; }
   .ask-side { left: 20px; top: 12px; bottom: 12px; width: 30%; max-width: 240px; gap: 8px; }
   .ask-lead { display: none; }
-  .ask-card { top: 12px; right: 12px; width: 40%; max-height: calc(100% - 24px); padding: 14px; }
+  .ask-card { top: 12px; right: 12px; width: 36%; max-height: calc(100% - 24px); padding: 14px; }
   .ask-orb { right: 12px; bottom: 8px; } .ask-orb svg { width: 56px; height: 56px; } .ask-stage.has-card .ask-orb { display: none; }
   .ask-list button { padding: 2px 0; font-size: .8125rem; }
   .ask-card h2 { font-size: 1.125rem; margin-bottom: 4px; } .ask-card > p { font-size: .75rem; line-height: 1.4; margin-bottom: 6px; } .ask-card dl div { padding: 3px 0; font-size: .75rem; }
