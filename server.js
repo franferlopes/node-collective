@@ -26,6 +26,7 @@ app.set('views', path.join(__dirname, 'views'));
 // passing it explicitly from every route.
 app.use((req, res, next) => {
   res.locals.themeCSS = buildThemeCSS();
+  res.locals.formKey = res.locals.formKey || process.env.WEB3FORMS_KEY || ''; // public Web3Forms key, used by the help forms
   next();
 });
 
@@ -64,6 +65,16 @@ app.get('/', (_req, res) => {
 // Support us, with the contact form. WEB3FORMS_KEY is the Web3Forms access key tied to the NODE inbox.
 app.get('/support', (req, res) => {
   res.render('support', { formKey: process.env.WEB3FORMS_KEY || '', sent: req.query.sent === '1' });
+});
+
+// Short help form shown inside the sonar viewer's window (the same form drops down on ASKET and Namibia).
+app.get('/help', (req, res) => {
+  const topics = ['Sponsorship', 'Hardware', 'Expertise'];
+  res.render('help', {
+    formKey: process.env.WEB3FORMS_KEY || '',
+    where: String(req.query.where || 'Sonar viewer').slice(0, 40),
+    topic: topics.includes(req.query.topic) ? req.query.topic : 'Sponsorship',
+  });
 });
 
 // The contact form lives on Support us; old links keep working.

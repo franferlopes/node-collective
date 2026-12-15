@@ -1,0 +1,20 @@
+<%#
+  Short contact form used by the "Help us" dropdowns and the sonar viewer's window.
+  Sends to Web3Forms without leaving the page (formKey set), else opens the visitor's email app.
+  What people type is kept in their own browser until it is sent (public/js/help.js).
+%>
+<form class="help-form" data-where="<%= where %>" <% if (formKey) { %>data-key="<%= formKey %>"<% } %>>
+  <input type="hidden" name="topic" value="<%= topic %>">
+  <div class="help-form-grid">
+    <label>Name<input type="text" name="name" required autocomplete="name"></label>
+    <label>Email<input type="email" name="email" required autocomplete="email"></label>
+    <label class="wide"><span>Organisation <em>optional</em></span><input type="text" name="organisation" autocomplete="organization"></label>
+    <label class="wide">Message<textarea name="message" rows="4" required></textarea></label>
+  </div>
+  <div class="help-form-foot">
+    <button type="submit">Send message</button>
+    <span class="help-form-alt">or write to <a href="mailto:node.engineering.club@gmail.com">node.engineering.club@gmail.com</a></span>
+  </div>
+  <p class="help-form-err" role="alert" hidden>That didn't go through. Please try again, or email us directly.</p>
+  <div class="help-form-done" role="status" hidden><strong>Thanks, your message is on its way.</strong><span>We usually reply within a few days.</span></div>
+</form>

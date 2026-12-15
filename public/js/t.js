@@ -25,6 +25,8 @@
       return v.n;
     } catch (e) { return 0; } // storage blocked (private mode etc.): unknown
   }
+  // For page scripts (help.js): record a step that isn't a click, e.g. "Help form: started · ASKET".
+  window.nodeTrack = function (label) { send({ t: 'click', l: String(label).slice(0, 120), h: '' }); };
   if (window.top === window) send({ t: 'view', r: document.referrer, v: visitNumber() });
   document.addEventListener('click', function (ev) {
     if (!ev.isTrusted) return; // ignore clicks fired by page code, count only real ones

@@ -1,19 +1,31 @@
 <%#
   "Help us" band for pages where people are most engaged (ASKET, Namibia).
-  Each link opens Support us with the topic picked; clicks are tracked as "Help: <where> · <what>"
-  and show in the Support us section of /admin/stats.
+  The three options open a short form right below them, on the same page (public/js/help.js).
+  Without JavaScript they are plain links to Support us with the topic picked.
+  Clicks are tracked as "Help: <where> · <what>" and show in the Support us section of /admin/stats.
 %>
-<section class="help-band" aria-labelledby="help-<%= where.toLowerCase() %>">
+<% var hid = 'help-' + where.toLowerCase().replace(/[^a-z0-9]+/g, '-'); %>
+<section class="help-band" id="<%= hid %>" aria-labelledby="<%= hid %>-h">
   <div class="help-band-inner">
     <div class="help-band-head">
       <div class="section-label">Help us</div>
-      <h2 id="help-<%= where.toLowerCase() %>"><%= title %></h2>
+      <h2 id="<%= hid %>-h"><%= title %></h2>
       <p><%= text %></p>
     </div>
     <div class="help-band-ways">
-      <a href="/support?topic=Sponsorship#contact" data-track="Help: <%= where %> · Funding"><span>01</span><strong>Fund a mission</strong><em>Parts, travel and time on the water.</em><i aria-hidden="true">&rarr;</i></a>
-      <a href="/support?topic=Hardware#contact" data-track="Help: <%= where %> · Hardware"><span>02</span><strong>Lend hardware</strong><em>Sensors, electronics, materials or machine time.</em><i aria-hidden="true">&rarr;</i></a>
-      <a href="/support?topic=Expertise#contact" data-track="Help: <%= where %> · Expertise"><span>03</span><strong>Share what you know</strong><em>Boats, robotics, the sea or running a project.</em><i aria-hidden="true">&rarr;</i></a>
+      <a href="/support?topic=Sponsorship#contact" data-topic="Sponsorship" data-title="Fund a mission" aria-controls="<%= hid %>-panel" aria-expanded="false" data-track="Help: <%= where %> · Funding"><span>01</span><strong>Fund a mission</strong><em>Parts, travel and time on the water.</em><i aria-hidden="true">&rarr;</i></a>
+      <a href="/support?topic=Hardware#contact" data-topic="Hardware" data-title="Lend hardware" aria-controls="<%= hid %>-panel" aria-expanded="false" data-track="Help: <%= where %> · Hardware"><span>02</span><strong>Lend hardware</strong><em>Sensors, electronics, materials or machine time.</em><i aria-hidden="true">&rarr;</i></a>
+      <a href="/support?topic=Expertise#contact" data-topic="Expertise" data-title="Share what you know" aria-controls="<%= hid %>-panel" aria-expanded="false" data-track="Help: <%= where %> · Expertise"><span>03</span><strong>Share what you know</strong><em>Boats, robotics, the sea or running a project.</em><i aria-hidden="true">&rarr;</i></a>
+    </div>
+    <div class="help-panel" id="<%= hid %>-panel" inert>
+      <div class="help-panel-in">
+        <div class="help-panel-head">
+          <div><div class="help-panel-k">Write to the team</div><h3 class="help-panel-title">Fund a mission</h3></div>
+          <button type="button" class="help-panel-x" aria-label="Close">&times;</button>
+        </div>
+        <%- include('help-form', { where: where, topic: 'Sponsorship' }) %>
+      </div>
     </div>
   </div>
 </section>
+<script src="/js/help.js?v=1" defer></script>
