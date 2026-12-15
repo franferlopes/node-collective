@@ -166,7 +166,7 @@
     // frame the boat to the right of the side panel; pull back as it opens
     var wide = W > 820 || W > H * 1.3;
     var dist = wide ? Math.max(3700, 5200 / cam.aspect) * (1 + s * .55) : (2200 + 3900 * .5 / cam.aspect + s * 1500) * (1 + selK * .65), ty = 260 + s * 230;
-    var ox = sel ? W * (H < 520 ? .13 : .09) : -W * .02; selK += ((sel ? 1 : 0) - selK) * k; if (Math.abs((sel ? 1 : 0) - selK) > .002) busy = true; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
+    var ox = 0; // the boat always stays centred selK += ((sel ? 1 : 0) - selK) * k; if (Math.abs((sel ? 1 : 0) - selK) > .002) busy = true; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
     if (wide) cam.setViewOffset(W, H, offX, 0, W, H); else cam.setViewOffset(W, H, 0, sel ? H * .14 : -H * .04, W, H);
     cam.position.set(Math.cos(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, -Math.sin(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0); cam.updateProjectionMatrix();
     renderer.render(scene, cam);
