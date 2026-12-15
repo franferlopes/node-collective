@@ -70,6 +70,12 @@
     .stats-route { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .stats-route .pg { padding: 1px 7px; border: 1px solid var(--gray-light); font-size: 0.8125rem; }
     .stats-route .ck { font-size: 0.75rem; color: var(--gray-mid); }
+    .stats-sub { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray-mid); margin: 0 0 8px; }
+    .stats-msg { border-top: 1px solid var(--gray-light); padding: 12px 0; display: flex; flex-direction: column; gap: 4px; }
+    .stats-msg small { font-size: 0.75rem; color: var(--gray-mid); }
+    .stats-msg a { font-size: 0.8125rem; color: inherit; }
+    .stats-msg p { font-size: 0.875rem; line-height: 1.55; white-space: pre-wrap; margin: 4px 0 0; }
+    .stats-msg.draft p { color: #555; font-style: italic; }
     .stats-route .sn { font-size: 0.75rem; color: var(--gray-mid); font-style: italic; }
     .stats-route .ar { color: var(--gray-mid); font-size: 0.75rem; }
     .stats-journey { border-top: 1px solid var(--gray-light); padding: 10px 0; }
@@ -195,6 +201,33 @@
             <% }) %>
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <h2>Messages</h2>
+    <p class="stats-hint">From the help forms (ASKET, Namibia, sonar viewer) and Support us. Sent messages are kept in full and also go to the NODE inbox. Unsent drafts are anonymous on purpose: only what they wrote, the topic and the page, never their name or email.</p>
+    <div class="stats-grid">
+      <div>
+        <h3 class="stats-sub">Sent · <%= sentMsgs.length %></h3>
+        <% if (!sentMsgs.length) { %><p class="stats-hint">None yet in this period.</p><% } %>
+        <% sentMsgs.forEach(function (m) { %>
+          <div class="stats-msg">
+            <small><%= ago(m.created_at) %> · <%= m.place || '' %><%= m.topic ? ' · ' + m.topic : '' %><%= m.country ? ' · ' + where(m.country) : '' %></small>
+            <strong><%= m.name || '(no name)' %><%= m.organisation ? ', ' + m.organisation : '' %></strong>
+            <% if (m.email) { %><a href="mailto:<%= m.email %>"><%= m.email %></a><% } %>
+            <p><%= m.message %></p>
+          </div>
+        <% }) %>
+      </div>
+      <div>
+        <h3 class="stats-sub">Typed but not sent · <%= draftMsgs.length %></h3>
+        <% if (!draftMsgs.length) { %><p class="stats-hint">None yet in this period.</p><% } %>
+        <% draftMsgs.forEach(function (m) { %>
+          <div class="stats-msg draft">
+            <small><%= ago(m.updated_at) %> · <%= m.place || '' %><%= m.topic ? ' · ' + m.topic : '' %><%= m.country ? ' · ' + where(m.country) : '' %></small>
+            <p><%= m.message %></p>
+          </div>
+        <% }) %>
       </div>
     </div>
 
@@ -403,7 +436,7 @@
       </div>
     </div>
 
-    <p class="stats-note">First-party stats stored in NODE's own database. No cookies; an anonymous visit count in the browser tells new from returning. People are counted once per day from a code that resets daily; their IP addresses are never stored. Times are UTC.<br>IP geolocation by <a href="https://db-ip.com">DB-IP</a>.</p>
+    <p class="stats-note">First-party stats stored in NODE's own database. No cookies; an anonymous visit count in the browser tells new from returning. Unsent form drafts are saved without names or emails. People are counted once per day from a code that resets daily; their IP addresses are never stored. Times are UTC.<br>IP geolocation by <a href="https://db-ip.com">DB-IP</a>.</p>
   </div>
 </body>
 </html>

@@ -147,7 +147,7 @@ router.get('/stats', async (req, res) => {
   const bots = `bot_hits WHERE category <> 'scanner' AND created_at > ${since}`;
 
   const [totals, prev, daily, clicks, pages, referrers, countries, networks, devices,
-    botList, botPages, scanners, loyalty, returningPages, campaigns, trail, funnel, nudges] = await Promise.all([
+    botList, botPages, scanners, loyalty, returningPages, campaigns, trail, funnel, nudges, sentMsgs, draftMsgs] = await Promise.all([
     q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
               COUNT(*) FILTER (WHERE type = 'click' AND COALESCE(label, '') NOT LIKE 'Seen: %' AND COALESCE(label, '') NOT LIKE '% form: %')::int AS clicks,
@@ -245,6 +245,11 @@ router.get('/stats', async (req, res) => {
              FROM site_events
              WHERE type = 'click' AND (label LIKE 'Help: %' OR label LIKE 'Help form: %') AND created_at > ${since}) x
        GROUP BY place ORDER BY opened DESC`),
+    // Messages: sent in full, unsent drafts anonymous (see lib/analytics.js)
+    q(`SELECT created_at, place, topic, name, email, organisation, message, country
+       FROM site_messages WHERE kind = 'sent' AND created_at > ${since} ORDER BY created_at DESC LIMIT 50`),
+    q(`SELECT updated_at, place, topic, message, country
+       FROM site_messages WHERE kind = 'draft' AND updated_at > ${since} ORDER BY updated_at DESC LIMIT 50`),
   ]);
   const { routes, journeys, nextSteps } = buildRoutes(trail);
   const order = ['First visit', '2 to 3 visits', '4 to 9 visits', '10+ visits', 'Unknown'];
@@ -270,7 +275,7 @@ router.get('/stats', async (req, res) => {
   res.render('admin/stats', {
     days, totals: totals[0], prev: prev[0], daily, clicks, pages, referrers, countries,
     networks, devices, botList, botPages, scanners, loyalty, returningPages, links, newCount, returningCount,
-    routes, journeys, nextSteps, trailCapped: trail.length >= 50000, funnel: funnel[0], nudges,
+    routes, journeys, nextSteps, trailCapped: trail.length >= 50000, funnel: funnel[0], nudges, sentMsgs, draftMsgs,
   });
 });
 

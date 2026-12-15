@@ -97,6 +97,7 @@
     setTopic(new URLSearchParams(location.search).get('topic'));
     document.querySelectorAll('[data-topic]').forEach(function(a) { a.addEventListener('click', function() { setTopic(a.dataset.topic); }); });
   </script>
+  <script src="/js/help.js?v=2" defer></script>
 
   <%- include('partials/footer', { compact: true }) %>
 
