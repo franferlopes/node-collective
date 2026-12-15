@@ -1,0 +1,19 @@
+<%#
+  "Help us" band for pages where people are most engaged (ASKET, Namibia).
+  Each link opens Support us with the topic picked; clicks are tracked as "Help: <where> · <what>"
+  and show in the Support us section of /admin/stats.
+%>
+<section class="help-band" aria-labelledby="help-<%= where.toLowerCase() %>">
+  <div class="help-band-inner">
+    <div class="help-band-head">
+      <div class="section-label">Help us</div>
+      <h2 id="help-<%= where.toLowerCase() %>"><%= title %></h2>
+      <p><%= text %></p>
+    </div>
+    <div class="help-band-ways">
+      <a href="/support?topic=Sponsorship#contact" data-track="Help: <%= where %> · Funding"><span>01</span><strong>Fund a mission</strong><em>Parts, travel and time on the water.</em><i aria-hidden="true">&rarr;</i></a>
+      <a href="/support?topic=Hardware#contact" data-track="Help: <%= where %> · Hardware"><span>02</span><strong>Lend hardware</strong><em>Sensors, electronics, materials or machine time.</em><i aria-hidden="true">&rarr;</i></a>
+      <a href="/support?topic=Expertise#contact" data-track="Help: <%= where %> · Expertise"><span>03</span><strong>Share what you know</strong><em>Boats, robotics, the sea or running a project.</em><i aria-hidden="true">&rarr;</i></a>
+    </div>
+  </div>
+</section>

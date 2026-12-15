@@ -84,7 +84,18 @@
     Object.keys(NAME).forEach(function (c) { if (centres[c]) labels[c] = label(NAME[c], function () { pickPart(c); }); });
     Object.keys(CAT_AT).forEach(function (k) { var b = catLabels[k] = label(INFO[k].title, function () { pick(k); }); b.dataset.title = INFO[k].title; b.dataset.n = INFO[k].n || ''; b.onmouseenter = function () { hoverCat = k; kick(); }; b.onmouseleave = function () { hoverCat = null; kick(); }; });
   }
+  // After someone has really explored (3 systems, or taken it apart and back), offer a way to help.
+  var helpEl = document.getElementById('ask-help'), seenCats = {}, toggles = 0, helped = false;
+  function maybeHelp() {
+    if (helped || !helpEl || (Object.keys(seenCats).length < 3 && toggles < 2)) return;
+    helped = true; helpEl.removeAttribute('tabindex'); stage.classList.add('helped');
+  }
+  if (helpEl) helpEl.onclick = function (e) {
+    var t = document.getElementById('help-asket'); if (!t) return;
+    e.preventDefault(); t.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  };
   function setView(v) {
+    toggles++; maybeHelp();
     exTo = v; orb.classList.remove('nudge'); orb.setAttribute('aria-pressed', String(!!v));
     orbT.textContent = v ? 'Put together' : 'Take apart'; orb.setAttribute('aria-label', v ? 'Put ASKET back together' : 'Take ASKET apart');
     orb.dataset.track = v ? 'ASKET: assembled view' : 'ASKET: exploded view'; // the tracker reads this before the click acts
@@ -96,6 +107,7 @@
     list.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === sel)); });
     stage.classList.toggle('has-card', !!sel);
     if (sel) {
+      seenCats[sel] = 1; maybeHelp();
       var d = INFO[sel]; card.innerHTML = '';
       var x = document.createElement('button'); x.type = 'button'; x.className = 'ask-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '×'; x.onclick = function () { pick(sel); }; card.appendChild(x);
       var h = document.createElement('h2'); h.textContent = d.title; card.appendChild(h);

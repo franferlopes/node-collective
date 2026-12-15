@@ -934,3 +934,28 @@ nav .nav-cta a:hover { background: var(--black); color: var(--white); }
 /* In-between screens: tablets, unfolded phones, phones on their side */
 @media (max-width: 1024px) { .values-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 560px) { .hero { padding-top: 88px; padding-bottom: 32px; } .hero-label { display: none; } .hero h1 { margin-bottom: 12px; } }
+
+/* ─── HELP US BAND (ASKET, Namibia) ─────────────────── */
+.help-band { padding: 96px 48px; background: var(--white); border-top: 1px solid var(--gray-light); scroll-margin-top: 64px; }
+.help-band-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: end; }
+.help-band h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 16px; }
+.help-band-head p { font-size: 1rem; line-height: 1.65; color: #555; max-width: 440px; }
+.help-band-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.help-band-ways a { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 190px; padding: 28px 24px 56px; background: #151515; color: #fff; text-decoration: none; transition: background .2s, color .2s; }
+.help-band-ways span { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em; color: #e1ff4f; }
+.help-band-ways strong { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em; }
+.help-band-ways em { font-style: normal; font-size: 0.875rem; line-height: 1.55; color: #b9b9b4; }
+.help-band-ways i { position: absolute; left: 24px; bottom: 22px; font-style: normal; font-size: 1.25rem; transition: transform .2s; }
+.help-band-ways a:hover, .help-band-ways a:focus-visible { background: #e1ff4f; color: #151515; }
+.help-band-ways a:hover em, .help-band-ways a:focus-visible em, .help-band-ways a:hover span, .help-band-ways a:focus-visible span { color: #4d4d4d; }
+.help-band-ways a:hover i { transform: translateX(6px); }
+@media (max-width: 960px) {
+  .help-band-inner { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 640px) {
+  .help-band { padding: 64px 16px; }
+  .help-band-ways { grid-template-columns: 1fr; }
+  .help-band-ways a { min-height: 0; padding: 22px 20px 22px 20px; padding-right: 48px; }
+  .help-band-ways i { left: auto; right: 20px; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .help-band-ways a:hover i { transform: translate(6px, -50%); }
+}

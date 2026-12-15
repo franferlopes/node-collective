@@ -70,6 +70,7 @@
     .stats-route { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .stats-route .pg { padding: 1px 7px; border: 1px solid var(--gray-light); font-size: 0.8125rem; }
     .stats-route .ck { font-size: 0.75rem; color: var(--gray-mid); }
+    .stats-route .sn { font-size: 0.75rem; color: var(--gray-mid); font-style: italic; }
     .stats-route .ar { color: var(--gray-mid); font-size: 0.75rem; }
     .stats-journey { border-top: 1px solid var(--gray-light); padding: 10px 0; }
     .stats-journey small { display: block; font-size: 0.75rem; color: var(--gray-mid); margin-bottom: 6px; }
@@ -162,12 +163,40 @@
         <% journeys.forEach(function (j) { %>
           <div class="stats-journey">
             <small><%= ago(j.last) %> · <%= where(j.country) %> · <%= j.device || '' %><%= j.source ? ' · from ' + j.source : '' %><%= j.campaign ? ' · link: ' + j.campaign : '' %></small>
-            <div class="stats-route"><% j.steps.slice(0, 40).forEach(function (st, i) { %><% if (i) { %><span class="ar">→</span><% } %><% if (st.kind === 'page') { %><span class="pg"><%= st.text %><%= st.times ? ' ×' + st.times : '' %></span><% } else { %><span class="ck">clicked “<%= st.text %>”</span><% } %><% }) %><% if (j.steps.length > 40) { %><span class="ck">… <%= j.steps.length - 40 %> more steps</span><% } %></div>
+            <div class="stats-route"><% j.steps.slice(0, 40).forEach(function (st, i) { %><% if (i) { %><span class="ar">→</span><% } %><% if (st.kind === 'page') { %><span class="pg"><%= st.text %><%= st.times ? ' ×' + st.times : '' %></span><% } else if (st.kind === 'seen') { %><span class="sn">saw <%= st.text %></span><% } else { %><span class="ck">clicked “<%= st.text %>”</span><% } %><% }) %><% if (j.steps.length > 40) { %><span class="ck">… <%= j.steps.length - 40 %> more steps</span><% } %></div>
           </div>
         <% }) %>
       </div>
     </div>
     <% } %>
+
+    <h2>Support us</h2>
+    <p class="stats-hint">How far people get on the Support us page, counted once per person per day. "Help" links are the support buttons on the ASKET, Namibia and sonar pages. Scroll and form tracking is new, so visits before it only show the first step.</p>
+    <% var fs = [['Opened Support us', funnel.opened], ['Scrolled halfway', funnel.half], ['Reached the form', funnel.form], ['Started typing', funnel.started], ['Pressed send or clicked the email', funnel.sent], ['Message sent', funnel.delivered]]; var fmax = Math.max(1, funnel.opened); %>
+    <div class="stats-grid">
+      <div>
+        <table>
+          <thead><tr><th>Step</th><th class="num">People</th></tr></thead>
+          <tbody>
+            <% fs.forEach(function (f) { %>
+              <tr><td class="meter" style="--w: <%= pct(f[1], fmax) %>"><%= f[0] %></td><td class="num"><%= fmt(f[1]) %></td></tr>
+            <% }) %>
+            <tr><td><small>Clicked Offer funding, hardware or expertise</small></td><td class="num"><%= fmt(funnel.offer) %></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>Help link</th><th class="num">Clicks</th><th class="num">People</th></tr></thead>
+          <tbody>
+            <% if (!nudges.length) { %><tr><td colspan="3"><small>No clicks yet.</small></td></tr><% } %>
+            <% nudges.forEach(function (h) { %>
+              <tr><td><%= h.label.slice(6) %></td><td class="num"><%= fmt(h.clicks) %></td><td class="num"><%= fmt(h.visitors) %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
     <h2>Tagged links</h2>
     <p class="stats-hint">Every place we link from, and how many people each one brought. Copy a link from the list, or make one for a new post (it joins the list on its first visit). "Reached out" = opened Support us or clicked an email address.</p>

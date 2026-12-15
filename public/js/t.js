@@ -34,4 +34,29 @@
       (el.textContent || '').replace(/\s+/g, ' ').trim() || el.getAttribute('title') || '';
     send({ t: 'click', l: label.slice(0, 120), h: el.getAttribute('href') || '' });
   }, true);
+  // Support us: how far people get (scroll depth, the form, sending). Sent as clicks labelled
+  // "Seen: ..." or "Support form: ..."; the dashboard keeps "Seen:" out of the click counts.
+  if (location.pathname === '/support' && window.top === window) {
+    var seen = {};
+    var once = function (l) { if (!seen[l]) { seen[l] = 1; send({ t: 'click', l: l, h: '' }); } };
+    var depth = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h <= 0 ? 100 : Math.round(window.scrollY / h * 100);
+      [25, 50, 75, 100].forEach(function (m) { if (p >= m - 2) once('Seen: Support ' + m + '%'); });
+    };
+    window.addEventListener('scroll', depth, { passive: true });
+    var form = document.querySelector('.contact-form'), done = document.querySelector('.contact-sent');
+    if (done) once('Seen: Support message sent');
+    var box = form || done;
+    if (box && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es, o) {
+        if (es.some(function (e) { return e.isIntersecting; })) { once('Seen: Support form'); o.disconnect(); }
+      }, { threshold: 0.3 }).observe(box);
+    }
+    if (form) {
+      form.addEventListener('focusin', function () { once('Support form: started'); });
+      form.addEventListener('submit', function () { once('Support form: send'); }, true);
+    }
+    setTimeout(depth, 1500); // short screens: the whole page may already be in view
+  }
 })();

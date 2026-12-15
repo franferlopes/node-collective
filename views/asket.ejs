@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <%- themeCSS %>
-  <link rel="stylesheet" href="/css/asket.css?v=10">
+  <link rel="stylesheet" href="/css/asket.css?v=11">
 </head>
 <body>
   <%- include('partials/nav') %>
@@ -48,6 +48,7 @@
     </button>
     <div class="ask-tip" id="ask-tip" aria-hidden="true"></div>
     <div class="ask-hint"><i aria-hidden="true"></i>Drag to turn · click a part to open it</div>
+    <a class="ask-help" id="ask-help" href="#help-asket" data-track="Help: ASKET · after exploring" tabindex="-1">Like it? Help build the next one<span aria-hidden="true">&darr;</span></a>
   </div>
 
   <section class="ask-sec"><div class="ask-in">
@@ -77,9 +78,11 @@
     <% faq.forEach((f, i) => { %><details<%= i === 0 ? ' open' : '' %>><summary><%= f[0] %></summary><p><%= f[1] %></p></details><% }) %>
   </div></div></section>
 
+  <%- include('partials/help-band', { where: 'ASKET', title: 'Help build the next ASKET', text: 'ASKET is built by a small student and alumni team, with parts, machine time and advice from people who believe in it. The next version needs the same.' }) %>
+
   <%- include('partials/footer') %>
   <script type="application/json" id="ask-info"><%- JSON.stringify(info).replace(/</g, '\\u003c') %></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="/js/asket.js?v=21"></script>
+  <script src="/js/asket.js?v=22"></script>
 </body>
 </html>

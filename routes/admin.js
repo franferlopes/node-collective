@@ -95,6 +95,8 @@ function buildRoutes(rows) {
       const prev = cur.steps[cur.steps.length - 1];
       if (prev && prev.kind === 'page' && prev.text === r.path) prev.times = (prev.times || 1) + 1; // reloads
       else cur.steps.push({ kind: 'page', text: r.path });
+    } else if (r.label && r.label.startsWith('Seen: ')) {
+      cur.steps.push({ kind: 'seen', text: r.label.slice(6), page: r.path }); // scrolled to / saw something, not a click
     } else {
       cur.clicks += 1;
       cur.steps.push({ kind: 'click', text: r.label || '(no label)', page: r.path });
@@ -144,17 +146,17 @@ router.get('/stats', async (req, res) => {
   const bots = `bot_hits WHERE category <> 'scanner' AND created_at > ${since}`;
 
   const [totals, prev, daily, clicks, pages, referrers, countries, networks, devices,
-    botList, botPages, scanners, loyalty, returningPages, campaigns, trail] = await Promise.all([
+    botList, botPages, scanners, loyalty, returningPages, campaigns, trail, funnel, nudges] = await Promise.all([
     q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
-              COUNT(*) FILTER (WHERE type = 'click')::int AS clicks,
+              COUNT(*) FILTER (WHERE type = 'click' AND label NOT LIKE 'Seen: %')::int AS clicks,
               (SELECT COUNT(*)::int FROM ${bots}) AS bots,
               (SELECT COUNT(*)::int FROM bot_hits WHERE category = 'scanner' AND created_at > ${since}) AS scans,
               (SELECT COUNT(*)::int FROM bot_hits WHERE blocked AND created_at > ${since}) AS blocked
        FROM site_events WHERE created_at > ${since}`),
     q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
-              COUNT(*) FILTER (WHERE type = 'click')::int AS clicks,
+              COUNT(*) FILTER (WHERE type = 'click' AND label NOT LIKE 'Seen: %')::int AS clicks,
               (SELECT COUNT(*)::int FROM bot_hits WHERE category <> 'scanner'
                  AND created_at > ${prevSince} AND created_at <= ${since}) AS bots
        FROM site_events WHERE created_at > ${prevSince} AND created_at <= ${since}`),
@@ -167,7 +169,7 @@ router.get('/stats', async (req, res) => {
        FROM generate_series((NOW() - INTERVAL '${days - 1} days')::date, NOW()::date, '1 day') d
        ORDER BY d`),
     q(`SELECT label, href, path, COUNT(*)::int AS clicks, COUNT(DISTINCT visitor)::int AS visitors
-       FROM site_events WHERE type = 'click' AND created_at > ${since}
+       FROM site_events WHERE type = 'click' AND label NOT LIKE 'Seen: %' AND created_at > ${since}
        GROUP BY label, href, path ORDER BY clicks DESC LIMIT 40`),
     q(`SELECT path, COUNT(*)::int AS views, COUNT(DISTINCT visitor)::int AS visitors
        FROM ${views} GROUP BY path ORDER BY views DESC LIMIT 25`),
@@ -215,6 +217,20 @@ router.get('/stats', async (req, res) => {
     q(`SELECT visitor, created_at, type, path, label, referrer_host, country, device, campaign
        FROM site_events WHERE created_at > ${since}
        ORDER BY visitor, created_at LIMIT 50000`),
+    // Support us: how far people get, one row per person per day that opened /support
+    q(`WITH v AS (SELECT DISTINCT visitor FROM site_events WHERE type = 'view' AND path = '/support' AND created_at > ${since}),
+            e AS (SELECT visitor, label, href FROM site_events WHERE type = 'click' AND path = '/support' AND created_at > ${since})
+       SELECT (SELECT COUNT(*) FROM v)::int AS opened,
+              (SELECT COUNT(DISTINCT visitor) FROM e WHERE label IN ('Seen: Support 50%', 'Seen: Support 75%', 'Seen: Support 100%'))::int AS half,
+              (SELECT COUNT(DISTINCT visitor) FROM e WHERE label LIKE 'Support: %')::int AS offer,
+              (SELECT COUNT(DISTINCT visitor) FROM e WHERE label = 'Seen: Support form')::int AS form,
+              (SELECT COUNT(DISTINCT visitor) FROM e WHERE label = 'Support form: started')::int AS started,
+              (SELECT COUNT(DISTINCT visitor) FROM e WHERE label = 'Support form: send' OR href LIKE 'mailto:%')::int AS sent,
+              (SELECT COUNT(DISTINCT visitor) FROM e WHERE label = 'Seen: Support message sent')::int AS delivered`),
+    // The "help us" links on other pages
+    q(`SELECT label, COUNT(*)::int AS clicks, COUNT(DISTINCT visitor)::int AS visitors
+       FROM site_events WHERE type = 'click' AND label LIKE 'Help: %' AND created_at > ${since}
+       GROUP BY label ORDER BY clicks DESC`),
   ]);
   const { routes, journeys, nextSteps } = buildRoutes(trail);
   const order = ['First visit', '2 to 3 visits', '4 to 9 visits', '10+ visits', 'Unknown'];
@@ -240,7 +256,7 @@ router.get('/stats', async (req, res) => {
   res.render('admin/stats', {
     days, totals: totals[0], prev: prev[0], daily, clicks, pages, referrers, countries,
     networks, devices, botList, botPages, scanners, loyalty, returningPages, links, newCount, returningCount,
-    routes, journeys, nextSteps, trailCapped: trail.length >= 50000,
+    routes, journeys, nextSteps, trailCapped: trail.length >= 50000, funnel: funnel[0], nudges,
   });
 });
 
