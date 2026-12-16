@@ -152,12 +152,13 @@
   });
   canvas.addEventListener('pointerleave', function () { setHover(null); });
   function setHover(c) { if (c === hover) return; hover = c; tip.classList.toggle('on', !!c); canvas.classList.toggle('over', !!c); kick(); }
-  function up(e) { if (down && moved < 6 && e.type === 'pointerup') { var c = hit(e); if (c) pick(CAT[c], c); else if (sel) pick(sel); } down = null; }
+  function up(e) { if (down && moved < 6 && e.type === 'pointerup') { var c = hit(e); if (c && c === comp) pickPart(null, sel); else if (c) pick(CAT[c], c); else if (sel) pick(sel); } down = null; }
   ['pointerup', 'pointercancel'].forEach(function (t) { canvas.addEventListener(t, up); });
   function size() { W = stage.clientWidth; H = stage.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; kick(); }
   addEventListener('resize', size);
 
-  var raf = 0, last = 0, vis = true, v3 = new THREE.Vector3(), glow = new THREE.Color(0x3a3a3a), none = new THREE.Color(0); var zK = 0, fT = new THREE.Vector3(0, 260, 0), fC = fT.clone();
+  var raf = 0, last = 0, vis = true, v3 = new THREE.Vector3(), glow = new THREE.Color(0x3a3a3a), none = new THREE.Color(0); var ZOOM = { board: 1 }; // parts the camera flies to when picked (just the motherboard for now)
+  var zK = 0, fT = new THREE.Vector3(0, 260, 0), fC = fT.clone();
   function kick() { if (!raf && vis) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   new IntersectionObserver(function (e) { vis = e[0].isIntersecting; kick(); }).observe(stage);
   function frame(now) {
@@ -181,7 +182,7 @@
     var ox = 0; // the boat always stays centred
     selK += ((sel ? 1 : 0) - selK) * k; if (Math.abs((sel ? 1 : 0) - selK) > .002) busy = true; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
     // a picked part: glide in and turn around it
-    var zt = comp && centres[comp] ? 1 : 0, zd = dist;
+    var zt = comp && ZOOM[comp] && centres[comp] ? 1 : 0, zd = dist;
     if (zt) {
       var B = centres[comp], g = groups[(meshes.find(function (m) { return m.userData.comp === comp; }) || {}).userData.layer];
       B.getCenter(fT); if (g) fT.add(g.position); B.getSize(v3);
