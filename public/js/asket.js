@@ -157,7 +157,7 @@
   function size() { W = stage.clientWidth; H = stage.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; kick(); }
   addEventListener('resize', size);
 
-  var raf = 0, last = 0, vis = true, v3 = new THREE.Vector3(), glow = new THREE.Color(0x3a3a3a), none = new THREE.Color(0);
+  var raf = 0, last = 0, vis = true, v3 = new THREE.Vector3(), glow = new THREE.Color(0x3a3a3a), none = new THREE.Color(0); var zK = 0, fT = new THREE.Vector3(0, 260, 0), fC = fT.clone();
   function kick() { if (!raf && vis) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   new IntersectionObserver(function (e) { vis = e[0].isIntersecting; kick(); }).observe(stage);
   function frame(now) {
@@ -178,9 +178,20 @@
     // frame the boat to the right of the side panel; pull back as it opens
     var wide = W > 820 || W > H * 1.3;
     var dist = wide ? Math.max(3700, 5200 / cam.aspect) * (1 + s * .55) : (2200 + 3900 * .5 / cam.aspect + s * 1500) * (1 + selK * .65), ty = 260 + s * 230;
-    var ox = 0; // the boat always stays centred selK += ((sel ? 1 : 0) - selK) * k; if (Math.abs((sel ? 1 : 0) - selK) > .002) busy = true; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
+    var ox = 0; // the boat always stays centred
+    selK += ((sel ? 1 : 0) - selK) * k; if (Math.abs((sel ? 1 : 0) - selK) > .002) busy = true; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
+    // a picked part: glide in and turn around it
+    var zt = comp && centres[comp] ? 1 : 0, zd = dist;
+    if (zt) {
+      var B = centres[comp], g = groups[(meshes.find(function (m) { return m.userData.comp === comp; }) || {}).userData.layer];
+      B.getCenter(fT); if (g) fT.add(g.position); B.getSize(v3);
+      zd = Math.max(520, v3.length() * (wide ? 3.2 : 4.2));
+    } else fT.set(0, ty, 0);
+    var zk = still ? 1 : 1 - Math.exp(-dt * 4);
+    zK += (zt - zK) * zk; if (Math.abs(zt - zK) > .002 || fC.distanceTo(fT) > .5) busy = true;
+    fC.lerp(fT, zk); dist = dist + (zd - dist) * zK;
     if (wide) cam.setViewOffset(W, H, offX, 0, W, H); else cam.setViewOffset(W, H, 0, sel ? H * .14 : -H * .04, W, H);
-    cam.position.set(Math.cos(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, -Math.sin(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, ty, 0); cam.updateProjectionMatrix();
+    cam.position.set(fC.x + Math.cos(yaw) * Math.cos(pitch) * dist, fC.y + Math.sin(pitch) * dist, fC.z - Math.sin(yaw) * Math.cos(pitch) * dist); cam.lookAt(fC); cam.updateProjectionMatrix();
     renderer.render(scene, cam);
     // labels: the parts of the open category, or every category in the exploded view
     var pos = [];
