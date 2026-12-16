@@ -55,6 +55,28 @@ parts['ethBox']=flat(F(np.concatenate([at(eth,0,122,206),at(el,0,122,268)])))
 P=F(pb(pw)); E=parts['ethBox'][0]; lo,hi=E.min(0),E.max(0)       # inside the square box at the front (Francisco, 14 Dec)
 k=min(1,.92*(hi[0]-lo[0])/np.ptp(P[:,0]),.92*(hi[2]-lo[2])/np.ptp(P[:,2]),.92*(hi[1]-lo[1])/np.ptp(P[:,1]))   # stand-in, shrunk to fit
 c=(P.min(0)+P.max(0))/2; P=(P-c)*k; parts['power']=flat(P+np.array([(lo[0]+hi[0])/2,lo[1]+2-P[:,1].min(),(lo[2]+hi[2])/2]))
+# Max's motherboard v2 (KiCad STEP, sent 16 Dec), meshed in Rhino 8 by "Motherboard v2 (16 Dec)/web meshes/mb_export.py".
+# Replaces the green stand-in box in the main box. Silkscreen left out (half the triangles, invisible at this size).
+MB=D+'Motherboard v2 (16 Dec)/web meshes/'
+mraw=open(MB+'mb.bin','rb').read(); mitems=json.load(open(MB+'mb.json'))
+def mb(keep):
+    V=[]
+    for o in mitems:
+        if o['path'] and 'silkscreen' in o['path'][-1]: continue
+        if not keep(tuple(o['color'])): continue
+        v=np.frombuffer(mraw,'<f4',o['nv'],o['off']).reshape(-1,3).astype(float)
+        t=np.frombuffer(mraw,'<u4',o['ni'],o['off']+4*o['nv']).reshape(-1,3)
+        V.append(v[t].reshape(-1,3))
+    return np.concatenate(V)
+allb=mb(lambda c: True); mc=(allb.min(0)+allb.max(0))/2
+MBP=lambda P: np.stack([P[:,0]-mc[0],P[:,2]+60,-(P[:,1]-mc[1])],1)   # KiCad (x, y, z up) -> page; board lies flat, bottom at y=60, centred under the old stand-in
+GREEN=(80,124,105); GOLD={(255,171,0),(255,255,128)}
+cx=-180
+def place(P): P=MBP(P); P[:,0]+=cx; return P
+parts['board']=flat(place(mb(lambda c: c==GREEN)))
+parts['boardParts']=flat(place(mb(lambda c: c==(0,0,0))))
+parts['boardMetal']=flat(place(mb(lambda c: c in {(212,212,212),(255,255,255)})))
+parts['boardGold']=flat(place(mb(lambda c: c in GOLD)))
 blob=b'';meta={}
 def pad():
     global blob; blob+=b'\0'*(-len(blob)%4)
