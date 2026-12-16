@@ -158,7 +158,7 @@
   addEventListener('resize', size);
 
   var raf = 0, last = 0, vis = true, v3 = new THREE.Vector3(), glow = new THREE.Color(0x3a3a3a), none = new THREE.Color(0); var ZOOM = { board: 1 }; // parts the camera flies to when picked (just the motherboard for now)
-  var zK = 0, fT = new THREE.Vector3(0, 260, 0), fC = fT.clone();
+  var zK = 0, zD = 600, fT = new THREE.Vector3(0, 260, 0), fC = fT.clone();
   function kick() { if (!raf && vis) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   new IntersectionObserver(function (e) { vis = e[0].isIntersecting; kick(); }).observe(stage);
   function frame(now) {
@@ -182,15 +182,15 @@
     var ox = 0; // the boat always stays centred
     selK += ((sel ? 1 : 0) - selK) * k; if (Math.abs((sel ? 1 : 0) - selK) > .002) busy = true; if (Math.abs(ox - offX) > .5) { offX += (ox - offX) * k; busy = true; } else offX = ox;
     // a picked part: glide in and turn around it
-    var zt = comp && ZOOM[comp] && centres[comp] ? 1 : 0, zd = dist;
+    var zt = comp && ZOOM[comp] && centres[comp] ? 1 : 0;
     if (zt) {
       var B = centres[comp], g = groups[(meshes.find(function (m) { return m.userData.comp === comp; }) || {}).userData.layer];
       B.getCenter(fT); if (g) fT.add(g.position); B.getSize(v3);
-      zd = Math.max(520, v3.length() * (wide ? 3.2 : 4.2));
+      zD = Math.max(520, v3.length() * (wide ? 3.2 : 4.2));
     } else fT.set(0, ty, 0);
     var zk = still ? 1 : 1 - Math.exp(-dt * 4);
     zK += (zt - zK) * zk; if (Math.abs(zt - zK) > .002 || fC.distanceTo(fT) > .5) busy = true;
-    fC.lerp(fT, zk); dist = dist + (zd - dist) * zK;
+    fC.lerp(fT, zk); dist = dist + (zD - dist) * zK; // zD keeps the close-up distance, so zooming out runs at the same pace as zooming in
     if (wide) cam.setViewOffset(W, H, offX, 0, W, H); else cam.setViewOffset(W, H, 0, sel ? H * .14 : -H * .04, W, H);
     cam.position.set(fC.x + Math.cos(yaw) * Math.cos(pitch) * dist, fC.y + Math.sin(pitch) * dist, fC.z - Math.sin(yaw) * Math.cos(pitch) * dist); cam.lookAt(fC); cam.updateProjectionMatrix();
     renderer.render(scene, cam);
