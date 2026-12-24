@@ -1,5 +1,6 @@
 const express = require('express');
 const trackedLinks = require('../lib/tracked-links');
+const { aiName, AI_REFERRER_SQL, AI_TAG_SQL, LIVE_AI } = require('../lib/ai-sources');
 const router = express.Router();
 const { pool } = require('../lib/db');
 const { requireAdmin, requireStats } = require('../lib/basic-auth');
@@ -147,7 +148,7 @@ router.get('/stats', async (req, res) => {
   const bots = `bot_hits WHERE category <> 'scanner' AND created_at > ${since}`;
 
   const [totals, prev, daily, clicks, pages, referrers, countries, networks, devices,
-    botList, botPages, scanners, loyalty, returningPages, campaigns, trail, funnel, nudges, sentMsgs, draftMsgs] = await Promise.all([
+    botList, botPages, scanners, loyalty, returningPages, campaigns, trail, funnel, nudges, sentMsgs, draftMsgs, aiVisits, aiBotRows] = await Promise.all([
     q(`SELECT COUNT(*) FILTER (WHERE type = 'view')::int AS views,
               COUNT(DISTINCT visitor) FILTER (WHERE type = 'view')::int AS visitors,
               COUNT(*) FILTER (WHERE type = 'click' AND COALESCE(label, '') NOT LIKE 'Seen: %' AND COALESCE(label, '') NOT LIKE '% form: %')::int AS clicks,
@@ -161,7 +162,7 @@ router.get('/stats', async (req, res) => {
               (SELECT COUNT(*)::int FROM bot_hits WHERE category <> 'scanner'
                  AND created_at > ${prevSince} AND created_at <= ${since}) AS bots
        FROM site_events WHERE created_at > ${prevSince} AND created_at <= ${since}`),
-    q(`SELECT to_char(d, 'DD Mon') AS day,
+    q(`SELECT to_char(d, 'DD Mon') AS day, to_char(d, 'FMDay') AS weekday,
               (SELECT COUNT(*)::int FROM site_events e WHERE e.type = 'view' AND e.created_at::date = d::date) AS views,
               (SELECT COUNT(DISTINCT visitor)::int FROM site_events e WHERE e.type = 'view' AND e.created_at::date = d::date) AS visitors,
               (SELECT COUNT(*)::int FROM bot_hits b WHERE b.category <> 'scanner' AND b.created_at::date = d::date) AS bots,
@@ -250,8 +251,35 @@ router.get('/stats', async (req, res) => {
        FROM site_messages WHERE kind = 'sent' AND created_at > ${since} ORDER BY created_at DESC LIMIT 50`),
     q(`SELECT updated_at, place, topic, message, country
        FROM site_messages WHERE kind = 'draft' AND updated_at > ${since} ORDER BY updated_at DESC LIMIT 50`),
+    // AI: people an assistant sent here, and AI bots reading the site
+    q(`SELECT visitor, path, referrer_host, campaign FROM site_events
+       WHERE type = 'view' AND created_at > ${since}
+         AND (referrer_host ~* '${AI_REFERRER_SQL}' OR campaign ~* '${AI_TAG_SQL}')`),
+    q(`SELECT bot, path, COUNT(*)::int AS hits, MAX(created_at) AS last_seen
+       FROM bot_hits WHERE category = 'ai' AND created_at > ${since}
+       GROUP BY bot, path ORDER BY hits DESC LIMIT 400`),
   ]);
   const { routes, journeys, nextSteps } = buildRoutes(trail);
+
+  // AI visibility
+  const bySource = new Map();
+  aiVisits.forEach((v) => {
+    const name = aiName(v.referrer_host, v.campaign); if (!name) return;
+    if (!bySource.has(name)) bySource.set(name, { name, people: new Set(), pages: {} });
+    const e = bySource.get(name); e.people.add(v.visitor); e.pages[v.path] = (e.pages[v.path] || 0) + 1;
+  });
+  const aiSent = [...bySource.values()].map((e) => ({ name: e.name, visitors: e.people.size,
+    pages: Object.entries(e.pages).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]) }))
+    .sort((a, b) => b.visitors - a.visitors);
+  const aiSentTotal = new Set(aiVisits.filter((v) => aiName(v.referrer_host, v.campaign)).map((v) => v.visitor)).size;
+  const byBot = new Map();
+  aiBotRows.forEach((r) => {
+    if (!byBot.has(r.bot)) byBot.set(r.bot, { bot: r.bot, live: LIVE_AI.test(r.bot), hits: 0, last_seen: r.last_seen, pages: [] });
+    const b = byBot.get(r.bot); b.hits += r.hits; if (r.last_seen > b.last_seen) b.last_seen = r.last_seen;
+    if (b.pages.length < 3) b.pages.push(r.path);
+  });
+  const aiBots = [...byBot.values()].sort((a, b) => b.hits - a.hits);
+  const aiLive = aiBots.filter((b) => b.live), aiCrawl = aiBots.filter((b) => !b.live);
   const order = ['First visit', '2 to 3 visits', '4 to 9 visits', '10+ visits', 'Unknown'];
   loyalty.sort((a, b) => order.indexOf(a.bucket) - order.indexOf(b.bucket));
   const newCount = (loyalty.find((l) => l.bucket === 'First visit') || {}).visitors || 0;
@@ -275,7 +303,7 @@ router.get('/stats', async (req, res) => {
   res.render('admin/stats', {
     days, totals: totals[0], prev: prev[0], daily, clicks, pages, referrers, countries,
     networks, devices, botList, botPages, scanners, loyalty, returningPages, links, newCount, returningCount,
-    routes, journeys, nextSteps, trailCapped: trail.length >= 50000, funnel: funnel[0], nudges, sentMsgs, draftMsgs,
+    aiSent, aiSentTotal, aiLive, aiCrawl, routes, journeys, nextSteps, trailCapped: trail.length >= 50000, funnel: funnel[0], nudges, sentMsgs, draftMsgs,
   });
 });
 

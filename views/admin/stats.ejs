@@ -123,11 +123,11 @@
     <div class="stats-legend"><span><i style="background: var(--black)"></i>People (page views)</span><span><i style="background: #b9b9b4"></i>Bots (requests)</span></div>
     <div class="stats-chart">
       <% daily.forEach(function (d) { %>
-        <div class="col" tabindex="0" aria-label="<%= d.day %>: <%= d.visitors %> people, <%= d.views %> page views, <%= d.bot_names %> bots, <%= d.bots %> bot requests">
+        <div class="col" tabindex="0" aria-label="<%= d.weekday %> <%= d.day %>: <%= d.visitors %> people, <%= d.views %> page views, <%= d.bot_names %> bots, <%= d.bots %> bot requests">
           <div class="p" style="height: <%= d.views / maxDay * 100 %>%"></div>
           <div class="b" style="height: <%= d.bots / maxDay * 100 %>%"></div>
           <div class="tip" aria-hidden="true">
-            <strong><%= d.day %></strong>
+            <strong><%= d.weekday %> <%= d.day %></strong>
             <span><i style="background: var(--black)"></i><b><%= fmt(d.visitors) %></b> <%= d.visitors === 1 ? 'person' : 'people' %></span>
             <span class="sub"><%= fmt(d.views) %> page <%= d.views === 1 ? 'view' : 'views' %></span>
             <span><i style="background: #b9b9b4"></i><b><%= fmt(d.bot_names) %></b> <%= d.bot_names === 1 ? 'bot' : 'bots' %></span>
@@ -137,6 +137,39 @@
       <% }) %>
     </div>
     <div class="stats-axis"><span><%= daily.length && daily[0].day %></span><span><%= daily.length && daily[daily.length - 1].day %></span></div>
+
+    <h2>AI assistants</h2>
+    <p class="stats-hint">Is NODE showing up in AI answers? Left: people who clicked through from an AI assistant (by the site that sent them, or ChatGPT's own link tag). Right: AI tools reading the site, either live because someone just asked about NODE, or crawling to learn and index it.</p>
+    <div class="stats-grid">
+      <div>
+        <% if (!aiSent.length) { %><p>Nobody has arrived from an AI assistant in this period yet.</p><% } else { const m = maxOf(aiSent, 'visitors'); %>
+        <table>
+          <thead><tr><th>Sent by</th><th>Landed on</th><th class="num">People</th></tr></thead>
+          <tbody>
+            <% aiSent.forEach(function (a) { %>
+              <tr><td class="meter" style="--w: <%= pct(a.visitors, m) %>"><span><%= a.name %></span></td><td><%= a.pages.join(', ') %></td><td class="num"><%= fmt(a.visitors) %></td></tr>
+            <% }) %>
+            <tr><td><strong>All AI</strong></td><td></td><td class="num"><strong><%= fmt(aiSentTotal) %></strong></td></tr>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+      <div>
+        <% [['Live: someone asked an AI about NODE', aiLive], ['Crawlers: learning and indexing', aiCrawl]].forEach(function (g) { %>
+          <% if (g[1].length) { const m = maxOf(g[1], 'hits'); %>
+          <table style="margin-bottom: 16px">
+            <thead><tr><th><%= g[0] %></th><th class="num">Reads</th><th class="num">Last</th></tr></thead>
+            <tbody>
+              <% g[1].forEach(function (b) { %>
+                <tr><td class="meter" style="--w: <%= pct(b.hits, m) %>"><span><%= b.bot %> <small style="color: var(--gray-mid)"><%= b.pages.join(', ') %></small></span></td><td class="num"><%= fmt(b.hits) %></td><td class="num"><%= ago(b.last_seen) %></td></tr>
+              <% }) %>
+            </tbody>
+          </table>
+          <% } %>
+        <% }) %>
+        <% if (!aiLive.length && !aiCrawl.length) { %><p>No AI bot reads in this period yet.</p><% } %>
+      </div>
+    </div>
 
     <h2>Routes</h2>
     <p class="stats-hint">How people move through the site. One visit = one person's pages and clicks with no break over 30 minutes. "Clicks" = average clicks per visit on that route.<%= trailCapped ? ' Only the first 50,000 events of this period are counted.' : '' %></p>

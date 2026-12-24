@@ -109,7 +109,7 @@ const ROBOTS_BLOCKED = ['AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataFor
 
 app.get('/robots.txt', (_req, res) => {
   const blocked = ROBOTS_BLOCKED.map((b) => `User-agent: ${b}\nDisallow: /\n`).join('\n');
-  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\n\n${blocked}\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\n\n${blocked}\nSitemap: ${SITE_URL}/sitemap.xml\n# AI summary: ${SITE_URL}/llms.txt (full text: ${SITE_URL}/llms-full.txt)\n`);
 });
 
 app.get('/sitemap.xml', async (_req, res) => {
