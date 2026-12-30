@@ -107,7 +107,7 @@
 
     <div class="stats-range">
       <% [7, 30, 90, 365].forEach(function (d) { %>
-        <a href="?days=<%= d %>" class="<%= d === days ? 'on' : '' %>"><%= d === 365 ? '1 year' : d + ' days' %></a>
+        <a href="?days=<%= d %><%= hubQS %>" class="<%= d === days ? 'on' : '' %>"><%= d === 365 ? '1 year' : d + ' days' %></a>
       <% }) %>
     </div>
 
