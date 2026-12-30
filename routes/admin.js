@@ -2,6 +2,14 @@ const express = require('express');
 const trackedLinks = require('../lib/tracked-links');
 const { aiName, AI_REFERRER_SQL, AI_TAG_SQL, LIVE_AI } = require('../lib/ai-sources');
 const router = express.Router();
+// Express 4 doesn't catch errors thrown by async handlers: one failed database query used to take
+// the whole server down. Every handler here passes its errors on to the error page in server.js.
+for (const m of ['get', 'post']) {
+  const add = router[m].bind(router);
+  router[m] = (path, ...fns) => add(path, ...fns.map((fn) => (req, res, next) => {
+    try { const r = fn(req, res, next); if (r && typeof r.catch === 'function') r.catch(next); } catch (err) { next(err); }
+  }));
+}
 const { pool } = require('../lib/db');
 const { requireAdmin, requireStats } = require('../lib/basic-auth');
 const { slugify, formatDate } = require('../lib/posts');

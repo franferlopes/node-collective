@@ -135,6 +135,19 @@ app.get('/sitemap.xml', async (_req, res) => {
 app.use('/missions', missionsRouter);
 app.use('/admin', adminRouter);
 
+// Errors from any route end here instead of stopping the server.
+app.use((err, req, res, next) => {
+  console.error('request failed:', req.method, req.path, err && err.message);
+  if (res.headersSent) return next(err);
+  const db = err && (err.code === '53000' || /quota|ECONNREFUSED|ETIMEDOUT|terminat|connect/i.test(err.message || ''));
+  res.status(503).type('text/plain').send(db
+    ? "The database isn't answering right now (" + (err.message || 'unknown error') + "). The site itself still works; try again later."
+    : 'Something went wrong. Try again in a minute.');
+});
+
+// Last safety net: log a stray promise error rather than letting it stop the server.
+process.on('unhandledRejection', (err) => console.error('unhandled rejection (server kept running):', err && err.message));
+
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);
 });
