@@ -19,15 +19,10 @@
     <p>Help us build our next autonomous vessel and run more missions, or just get in touch.</p>
   </section>
 
-  <section class="focus" id="support">
-    <h2 class="section-label">Ways to help</h2>
-    <p class="support-lead">NODE runs on student time and donated parts. Every contribution goes directly into getting the next hull in the water.</p>
-    <div class="focus-grid">
-      <div class="focus-card"><div class="focus-card-number">01</div><h3>Funding</h3><p>Help pay for parts, travel and field missions.</p><a class="text-link" href="#contact" data-topic="Sponsorship" data-track="Support: Funding">Offer funding &rarr;</a></div>
-      <div class="focus-card"><div class="focus-card-number">02</div><h3>Hardware</h3><p>Give or lend us sensors, electronics, materials or machine time.</p><a class="text-link" href="#contact" data-topic="Hardware" data-track="Support: Hardware">Offer hardware &rarr;</a></div>
-      <div class="focus-card"><div class="focus-card-number">03</div><h3>Expertise</h3><p>Share what you know about boats, robotics, the sea or running a project.</p><a class="text-link" href="#contact" data-topic="Expertise" data-track="Support: Expertise">Offer expertise &rarr;</a></div>
-    </div>
-  </section>
+  <%# Jan 2027 stats: people opened this page but didn't scroll to the form lower down, so the three ways to help
+      now open the same short form right here, like on ASKET and Namibia. The full contact form stays below. %>
+  <div id="support"></div>
+  <%- include('partials/help-band', { where: 'Support us', title: 'Ways to help', text: 'NODE runs on student time and donated parts. Pick one and write to us right here: every contribution goes directly into getting the next hull in the water.' }) %>
 
   <section class="contact-page" id="contact">
     <h2 class="section-label">Contact</h2>

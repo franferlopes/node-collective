@@ -27,6 +27,7 @@
       >
     </div>
     <p class="team-caption">NODE Engineering Club, IAAC Barcelona, 2026</p>
+    <p class="team-lead">We design, build and test ASKET, our open-source autonomous surface vehicle, and take it on field missions with partners: from the Njord challenge in Norway to a sonar survey of a kelp farm in Namibia. Everyone here also keeps the Engineering Club at IAAC running.</p>
 
     <h2 class="section-label team-members-label">Members</h2>
     <%
@@ -65,6 +66,12 @@
     <ul class="member-grid">
       <% members.forEach(card); %>
     </ul>
+
+    <div class="team-next" role="navigation" aria-label="What next">
+      <a href="/asket" data-track="Team next: ASKET">What we build: ASKET <span aria-hidden="true">&rarr;</span></a>
+      <a href="/missions" data-track="Team next: Missions">Where we've been <span aria-hidden="true">&rarr;</span></a>
+      <a href="/support#contact" data-track="Team next: Work with us">Work with us <span aria-hidden="true">&rarr;</span></a>
+    </div>
   </section>
 
   <%- include('partials/footer') %>
